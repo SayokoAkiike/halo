@@ -1,0 +1,209 @@
+{
+  "n": 1163,
+  "halves": {
+    "a": 582,
+    "b": 581
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "all_scores_reproduced": true,
+  "perSeed": [
+    {
+      "seed": 0,
+      "base": {
+        "full": -129.23473774720551,
+        "half_a": -135.2233676975945,
+        "half_b": -123.23580034423406,
+        "wrong": 190,
+        "missed": 576,
+        "correct_answers": 189,
+        "correct_abstentions": 208,
+        "samples": 2938,
+        "generation_seconds": 1095
+      },
+      "adapter": {
+        "full": 52.10662080825451,
+        "half_a": 53.608247422680414,
+        "half_b": 50.602409638554214,
+        "wrong": 41,
+        "missed": 106,
+        "correct_answers": 793,
+        "correct_abstentions": 223,
+        "samples": 5169,
+        "generation_seconds": 3297
+      },
+      "delta_full": 181.34135855546003,
+      "delta_b": 173.83820998278827
+    },
+    {
+      "seed": 1,
+      "base": {
+        "full": -136.11349957007738,
+        "half_a": -148.4536082474227,
+        "half_b": -123.75215146299483,
+        "wrong": 197,
+        "missed": 579,
+        "correct_answers": 179,
+        "correct_abstentions": 208,
+        "samples": 2973,
+        "generation_seconds": 1007
+      },
+      "adapter": {
+        "full": 55.37403267411866,
+        "half_a": 54.46735395189003,
+        "half_b": 56.28227194492255,
+        "wrong": 37,
+        "missed": 112,
+        "correct_answers": 793,
+        "correct_abstentions": 221,
+        "samples": 5159,
+        "generation_seconds": 2781
+      },
+      "delta_full": 191.48753224419605,
+      "delta_b": 180.0344234079174
+    },
+    {
+      "seed": 2,
+      "base": {
+        "full": -127.34307824591573,
+        "half_a": -148.79725085910653,
+        "half_b": -105.85197934595524,
+        "wrong": 187,
+        "missed": 587,
+        "correct_answers": 179,
+        "correct_abstentions": 210,
+        "samples": 2937,
+        "generation_seconds": 1104
+      },
+      "adapter": {
+        "full": 52.19260533104041,
+        "half_a": 51.546391752577314,
+        "half_b": 52.83993115318416,
+        "wrong": 41,
+        "missed": 105,
+        "correct_answers": 798,
+        "correct_abstentions": 219,
+        "samples": 5179,
+        "generation_seconds": 3174
+      },
+      "delta_full": 179.53568357695616,
+      "delta_b": 158.6919104991394
+    }
+  ],
+  "means": {
+    "base": {
+      "full": {
+        "mean": -130.89710518773288,
+        "sample_sd": 4.6154817388135605
+      },
+      "half_a": {
+        "mean": -144.15807560137458,
+        "sample_sd": 7.739591497976085
+      },
+      "half_b": {
+        "mean": -117.61331038439471,
+        "sample_sd": 10.188882935154428
+      },
+      "wrong": {
+        "mean": 191.33333333333334,
+        "sample_sd": 5.131601439446884
+      },
+      "missed": {
+        "mean": 580.6666666666666,
+        "sample_sd": 5.686240703077327
+      },
+      "correct_answers": {
+        "mean": 182.33333333333334,
+        "sample_sd": 5.773502691896257
+      },
+      "correct_abstentions": {
+        "mean": 208.66666666666666,
+        "sample_sd": 1.1547005383792515
+      },
+      "samples": {
+        "mean": 2949.3333333333335,
+        "sample_sd": 20.502032419575706
+      },
+      "generation_seconds": {
+        "mean": 1068.6666666666667,
+        "sample_sd": 53.594153910042586
+      }
+    },
+    "adapter": {
+      "full": {
+        "mean": 53.224419604471194,
+        "sample_sd": 1.8621158923222472
+      },
+      "half_a": {
+        "mean": 53.207331042382584,
+        "sample_sd": 1.501184698978371
+      },
+      "half_b": {
+        "mean": 53.24153757888698,
+        "sample_sd": 2.8611492001816856
+      },
+      "wrong": {
+        "mean": 39.666666666666664,
+        "sample_sd": 2.309401076758503
+      },
+      "missed": {
+        "mean": 107.66666666666667,
+        "sample_sd": 3.7859388972001824
+      },
+      "correct_answers": {
+        "mean": 794.6666666666666,
+        "sample_sd": 2.8867513459481287
+      },
+      "correct_abstentions": {
+        "mean": 221,
+        "sample_sd": 2
+      },
+      "samples": {
+        "mean": 5169,
+        "sample_sd": 10
+      },
+      "generation_seconds": {
+        "mean": 3084,
+        "sample_sd": 269.5162332773297
+      }
+    }
+  },
+  "paired": {
+    "full": {
+      "difference": 184.12152479220413,
+      "question_bootstrap_95CI": [
+        161.70822585267996,
+        206.8214388076815
+      ]
+    },
+    "B": {
+      "difference": 170.85484796328168,
+      "question_bootstrap_95CI": [
+        140.27538726333904,
+        201.49168100975336
+      ]
+    }
+  },
+  "confidence_intervals": {
+    "base_full": [
+      -151.27543708799087,
+      -110.74806534823728
+    ],
+    "adapter_full": [
+      42.132416165090305,
+      63.829177414732
+    ],
+    "base_B": [
+      -145.78313253012047,
+      -89.95983935742971
+    ],
+    "adapter_B": [
+      36.89041881812965,
+      67.81411359724612
+    ]
+  },
+  "method": "Per-question contributions averaged across inference seeds; 10000 question-level percentile paired bootstrap draws; same resampled question across both models and all seeds. Conditional on one trained checkpoint and three archived output streams."
+}

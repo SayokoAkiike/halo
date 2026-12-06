@@ -1,0 +1,37 @@
+{
+  "perSeed": [
+    {
+      "seed": 0,
+      "baseStart": "2026-12-06T19:50:54+09:00",
+      "baseEnd": "2026-12-06T20:09:38+09:00",
+      "adapterStart": "2026-12-06T20:09:38+09:00",
+      "adapterEnd": "2026-12-06T21:05:01+09:00",
+      "base_minutes": 18.733333333333334,
+      "adapter_minutes": 55.38333333333333,
+      "pair_minutes": 74.11666666666666
+    },
+    {
+      "seed": 1,
+      "baseStart": "2026-12-06T19:52:39+09:00",
+      "baseEnd": "2026-12-06T20:09:46+09:00",
+      "adapterStart": "2026-12-06T20:09:46+09:00",
+      "adapterEnd": "2026-12-06T20:56:26+09:00",
+      "base_minutes": 17.116666666666667,
+      "adapter_minutes": 46.666666666666664,
+      "pair_minutes": 63.78333333333333
+    },
+    {
+      "seed": 2,
+      "baseStart": "2026-12-06T19:52:40+09:00",
+      "baseEnd": "2026-12-06T20:11:29+09:00",
+      "adapterStart": "2026-12-06T20:11:29+09:00",
+      "adapterEnd": "2026-12-06T21:04:43+09:00",
+      "base_minutes": 18.816666666666666,
+      "adapter_minutes": 53.233333333333334,
+      "pair_minutes": 72.05
+    }
+  ],
+  "maxAdapterMinutes": 55.38333333333333,
+  "meanAdapterMinutes": 51.76111111111111,
+  "notes": "Measured wrapper start to scores saved, with public base weights pre-cached and data shared inside each pair."
+}
