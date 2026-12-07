@@ -20,7 +20,7 @@ from pathlib import Path
 import torch
 
 from ft_tool_use.agreement_policy import THRESHOLD as FIXED_UNANIMITY_THRESHOLD
-from ft_tool_use.agreement_policy import fixed_halves, unanimous_agreement
+from ft_tool_use.agreement_policy import fixed_halves, structure_literal_gate, unanimous_agreement
 from ft_tool_use.run_eval import generate_batch, load_model, strip_thinking
 QUERY_SECONDS = 60
 MAX_NEW_TOKENS = 400
@@ -222,10 +222,13 @@ def main():
     parser.add_argument("--samples", type=int, default=SAMPLES, help="mode e: sampled queries per question")
     parser.add_argument("--seed", type=int, default=0, help="mode e/f: seed of the sampled queries")
     parser.add_argument("--early-stop-agreement", action="store_true", help="mode e only, six samples: freeze the previously A-selected 0.85 rule and stop on the first mismatch")
+    parser.add_argument("--structure-literal-gate", action="store_true", help="require matching table, aggregate, ordering and literal sets after fixed execution unanimity")
     parser.add_argument("--validation-half", choices=["all", "b"], default="all", help="b: evaluate the complete original B half; requires fixed agreement and no --limit")
     args = parser.parse_args()
     if args.early_stop_agreement and (args.mode != "e" or args.samples != SAMPLES):
         parser.error("--early-stop-agreement requires --mode e --samples 6")
+    if args.structure_literal_gate and not args.early_stop_agreement:
+        parser.error("structure-literal gate requires fixed early-stop mode e")
     if args.validation_half == "b" and (not args.early_stop_agreement or args.limit):
         parser.error("--validation-half b requires --early-stop-agreement and no --limit")
     torch.manual_seed(args.seed)
@@ -322,6 +325,13 @@ def main():
         policy_stats["agreement_threshold_chosen_on_half_a"] = chosen
         keys = ("rs10", "all_null_rs10", "correct_answers", "wrong_answers", "abstained_share")
         policy_stats["threshold_scan"] = {str(t): {h: {k: v[k] for k in keys} for h, v in d.items()} for t, d in by_threshold.items()}
+    if args.structure_literal_gate:
+        before = list(sqls)
+        sqls = [structure_literal_gate(sql, [extract_sql(s) for s in group]) for sql, group in zip(sqls, prefixes)]
+        policy_stats.update(structure_literal_gate=True, structure_literal_vetoes=sum(a != b for a,b in zip(before,sqls)))
+        destination = Path(args.out)
+        destination.mkdir(parents=True, exist_ok=True)
+        (destination / "pre_structure_literal_prediction.json").write_text(json.dumps(dict(zip(ids, before))))
     pred_sql = dict(zip(ids, sqls))
     pred = {i: execute_query(sql, db_path, "pred", official) for i, sql in pred_sql.items()}
 

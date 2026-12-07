@@ -1,9 +1,37 @@
 """Short-circuit execution-result unanimity for a preselected agreement rule."""
 
 import random
+import re
 
 SAMPLES = 6
 THRESHOLD = 0.85
+
+
+def structural_signature(sql):
+    """Coarse label-free table, aggregate, and ordering signatures."""
+    sql = re.sub(r"'(?:''|[^'])*'", "'literal'", sql.lower())
+    tables = frozenset(re.findall(r"\b(?:from|join)\s+([a-z_]\w*)", sql))
+    aggregates = frozenset(re.findall(r"\b(?:count|sum|avg|min|max|total|group\s+by|having)\b", sql))
+    ordering = frozenset(re.findall(r"\b(?:order\s+by|limit|offset|asc|desc)\b", sql))
+    return tables, aggregates, ordering
+
+
+def literal_signature(sql):
+    """Case-insensitive quoted-string and standalone numeric literal sets."""
+    strings = frozenset(s.lower() for s in re.findall(r"'(?:''|[^'])*'",sql))
+    masked = re.sub(r"'(?:''|[^'])*'",' ',sql.lower())
+    numbers = frozenset(re.findall(r'(?<![\w.])[-+]?\d+(?:\.\d+)?(?![\w.])',masked))
+    return strings, numbers
+
+
+def structure_literal_gate(sql, samples):
+    """Never rescue or replace an answer rejected by execution unanimity."""
+    if sql == 'null':
+        return sql
+    if len(samples) != SAMPLES:
+        raise ValueError('accepted fixed e decision must have six samples')
+    expected = structural_signature(sql), literal_signature(sql)
+    return sql if all((structural_signature(s), literal_signature(s)) == expected for s in samples) else 'null'
 
 
 def fixed_halves(ids):

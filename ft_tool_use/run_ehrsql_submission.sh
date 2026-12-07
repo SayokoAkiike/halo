@@ -13,12 +13,14 @@ seed=''
 out=''
 data_dir=''
 early_stop=false
+structure_literal_gate=false
 validation_half=all
 batch_size=32
 while (($#)); do
   case "$1" in
     --help|-h) usage; exit 0 ;;
     --early-stop-agreement) early_stop=true; shift ;;
+    --structure-literal-gate) structure_literal_gate=true; shift ;;
     --model|--adapter|--seed|--out|--data-dir|--validation-half|--batch-size)
       (($# >= 2)) || { usage >&2; exit 2; }
       key="$1"
@@ -40,6 +42,7 @@ done
 [[ -n "$model" && "$seed" =~ ^[0-9]+$ && "$out" == /* ]] || { usage >&2; exit 2; }
 [[ "$validation_half" == all || "$validation_half" == b ]] || { usage >&2; exit 2; }
 [[ "$validation_half" != b || "$early_stop" == true ]] || { printf 'B-only requires --early-stop-agreement.\n' >&2; exit 2; }
+[[ "$structure_literal_gate" == false || "$early_stop" == true ]] || { usage >&2; exit 2; }
 [[ "$batch_size" =~ ^[1-9][0-9]*$ ]] || { usage >&2; exit 2; }
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 out="$(realpath -m "$out")"
@@ -78,4 +81,5 @@ cd "$repo"
 args=(--model "$model" --ehrsql-dir "$data_dir" --out "$out" --mode e --samples 6 --seed "$seed" --validation-half "$validation_half" --batch-size "$batch_size")
 if [[ -n "$adapter" ]]; then args+=(--adapter "$adapter"); fi
 if [[ "$early_stop" == true ]]; then args+=(--early-stop-agreement); fi
+if [[ "$structure_literal_gate" == true ]]; then args+=(--structure-literal-gate); fi
 python -m ft_tool_use.run_ehrsql_eval "${args[@]}"

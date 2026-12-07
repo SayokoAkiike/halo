@@ -1,0 +1,28 @@
+{
+  "method": "Deterministic same-stream re-scoring of all six archived original paired model/seed evaluations; no new generation",
+  "selection": "Frozen on original development A before B confirmation; official test not read",
+  "n_a": 582,
+  "n_b": 581,
+  "original_mode_e_reproduced": true,
+  "stage_policy_exact_matches": 6978,
+  "a": {
+    "base": [{"seed":0,"correct":166,"wrong":46,"missed":370},{"seed":1,"correct":160,"wrong":55,"missed":367},{"seed":2,"correct":157,"wrong":53,"missed":372}],
+    "adapter": [{"seed":0,"correct":509,"wrong":12,"missed":61},{"seed":1,"correct":503,"wrong":14,"missed":65},{"seed":2,"correct":509,"wrong":16,"missed":57}],
+    "mean_rs10_base": -60.53837342497136,
+    "mean_rs10_adapter": 63.05841924398626
+  },
+  "b": {
+    "base": [{"seed":0,"correct":164,"wrong":45,"missed":372},{"seed":1,"correct":161,"wrong":45,"missed":375},{"seed":2,"correct":164,"wrong":44,"missed":373}],
+    "adapter": [{"seed":0,"correct":505,"wrong":15,"missed":61},{"seed":1,"correct":506,"wrong":12,"missed":63},{"seed":2,"correct":507,"wrong":16,"missed":58}],
+    "mean_rs10_base": -48.823866896156055,
+    "mean_rs10_adapter": 62.42111302352266,
+    "original_mean_rs10_base": -117.61331038439471,
+    "original_mean_rs10_adapter": 53.24153757888698,
+    "adapter_gain_paired_question_bootstrap_95ci": [3.499713138267355,16.179001721170398],
+    "base_gain_paired_question_bootstrap_95ci": [50.94664371772806,87.77969018932875]
+  },
+  "full_mean_rs10_base": -54.68615649183147,
+  "full_mean_rs10_adapter": 62.740040126110635,
+  "gpu_cost_usd_incremental": 0,
+  "limitations": "Archived replay, not fresh end-to-end H200 result. The rule is identical for both models and the base gain is larger."
+}

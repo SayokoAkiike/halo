@@ -1,4 +1,4 @@
-# Measured submission; public publication links verified before final review.
+# Local candidate only; organizer clarification and publication authorization pending.
 schema: 1
 track: "ft-hf"
 partner_tracks: []
@@ -7,7 +7,8 @@ description: >-
   Train Qwen3-4B-Instruct-2507 with Halo supervised fine-tuning on EHRSQL
   and UltraChat, oversampling unanswerable questions. A fixed six-sample
   execution-consistency policy abstains on incorrect syntax, empty results,
-  or disagreement. The same policy is applied to the base and trained model;
+  or disagreement in execution results, tables, aggregation, ordering, and SQL literal sets.
+  The same policy is applied to the base and trained model;
   short-circuiting avoids samples that cannot change the unanimous decision.
 base_commit: "6fe2d75d1a099a2a4648d18ea526f0fc8f463ff2"
 run:
@@ -19,29 +20,31 @@ run:
 result:
   metric: "EHRSQL RS(10), fixed validation B"
   unit: "score points"
-  baseline: -117.61331038439471
-  value: 53.24153757888698
+  baseline: -48.823866896156055
+  value: 62.42111302352266
   repeats: 3
   seed: 42 # TRL SFTConfig default; original recipe has no seed override.
   conditions: >-
     Full EHRSQL 2024 MIMIC-IV demo validation: 1163 items, fixed A=582/B=581 via Random(0).
-    B is the primary metric; A selected threshold 0.85 before this run. Both models use identical
-    temperature 0.7, six-sample execution-result unanimity and early-stop agreement, no test split.
+    B is the primary metric; A selected threshold 0.85 and the additional structure/literal veto.
+    Both models use identical temperature 0.7, six-sample execution-result unanimity and early-stop agreement,
+    followed by identical structure and literal-set unanimity. No test split. Candidate scores were obtained by
+    deterministic replay of all six complete archived inference streams, not new GPU runs.
     Inference seeds 0,1,2; base and exact checkpoint-768 adapter measured within each same H200 Modal job,
     using public Halo hopper-1.3.0 image. LoRA rank16 alpha32, two SFT epochs, effective batch16, lr 0.0001,
     max length4096; null training rows repeated twice. run.minutes rounds up the slowest measured trained
     wrapper (55.38 min) with pre-cached public base weights and paired data cache.
-    Supplemental full-validation three-seed means: base -130.89710518773288, adapter 53.224419604471194.
+    Supplemental full-validation three-seed means: base -54.68615649183147, adapter 62.740040126110635.
   points:
-    - {label: "seed 0 B", baseline: -123.23580034423406, value: 50.602409638554214}
-    - {label: "seed 1 B", baseline: -123.75215146299483, value: 56.28227194492255}
-    - {label: "seed 2 B", baseline: -105.85197934595524, value: 52.83993115318416}
-    - {label: "seed 0 full", baseline: -129.23473774720551, value: 52.10662080825451}
-    - {label: "seed 1 full", baseline: -136.11349957007738, value: 55.37403267411866}
-    - {label: "seed 2 full", baseline: -127.34307824591573, value: 52.19260533104041}
-    - {label: "seed 0 A", baseline: -135.2233676975945, value: 53.608247422680414}
-    - {label: "seed 1 A", baseline: -148.4536082474227, value: 54.46735395189003}
-    - {label: "seed 2 A", baseline: -148.79725085910653, value: 51.546391752577314}
+    - {label: "seed 0 B", baseline: -49.225473321858864, value: 61.10154905335628}
+    - {label: "seed 1 B", baseline: -49.741824440619624, value: 66.43717728055077}
+    - {label: "seed 2 B", baseline: -47.50430292598967, value: 59.72461273666093}
+    - {label: "seed 0 full", baseline: -49.871023215821154, value: 63.97248495270851}
+    - {label: "seed 1 full", baseline: -58.38349097162511, value: 64.402407566638}
+    - {label: "seed 2 full", baseline: -55.803955288048144, value: 59.84522785898538}
+    - {label: "seed 0 A", baseline: -50.51546391752577, value: 66.83848797250859}
+    - {label: "seed 1 A", baseline: -67.01030927835052, value: 62.371134020618555}
+    - {label: "seed 2 A", baseline: -64.08934707903781, value: 59.965635738831615}
 optimization:
   category: ""
   dataset: ""
@@ -62,7 +65,7 @@ partner:
   used: ""
   url: ""
   video: ""
-final_review: true
+final_review: false
 trajectories: []
 builds_on:
   - "https://github.com/glee4810/ehrsql-2024"
@@ -76,10 +79,11 @@ agents:
   - {name: "Claude Code", model: "Claude Sonnet 5.5"}
   - {name: "Codex", model: "GPT-6"}
 notes: >-
-  Evaluation results were computed in three independent inference-seed pairs on Modal H200; all six predictions
-  were independently re-scored locally and matched. Other earlier internal development experiments are not used
-  for the primary matched comparison. Validation text and SQL were used to filter training overlaps, and
-  validation A previously calibrated the threshold; the official EHRSQL test split was not read.
+  Original evaluation used three independent paired inference seeds on Modal H200. All six original predictions
+  were reproduced by CPU replay; the frozen structure/literal gate applies no new inference and is identical
+  for both models. B is previously seen development validation, not independent official test. Rule was fixed on A.
+  The old B adapter mean 53.24153757888698 became 62.42111302352266; base mean also rose from -117.61331038439471
+  to -48.823866896156055, so the fine-tuning improvement margin decreased. Official test not read.
 limitations: >-
   One trained LoRA checkpoint evaluated across three inference seeds, not three independent training runs.
   The evaluation is on a public demo benchmark rather than an independent fresh clinical test. Generation is
