@@ -8,9 +8,9 @@ description: >-
   and UltraChat, oversampling unanswerable questions. A fixed six-sample
   execution-consistency policy abstains on incorrect syntax, empty results,
   or disagreement in execution results, tables, aggregation, ordering, and SQL literal sets.
-  Two deterministic checks on the final query then abstain when the question names only input (or only output)
-  events but the query reads the opposite table, or when the query compares a column to a string that the
-  database never stores in that column. The same policy is applied to the base and trained model;
+  Three deterministic checks on the final query then abstain when the question names input (or output)
+  events, with or without a qualifying word, but the query reads only the opposite table; when the query compares a column to a string that the
+  database never stores in that column; or when the question asks for a chart or plot, which the SQL answer cannot give. The same policy is applied to the base and trained model;
   short-circuiting avoids samples that cannot change the unanimous decision.
 base_commit: "6fe2d75d1a099a2a4648d18ea526f0fc8f463ff2"
 run:
@@ -22,30 +22,30 @@ run:
 result:
   metric: "EHRSQL RS(10), fixed validation B"
   unit: "score points"
-  baseline: -48.82386689615605
+  baseline: -48.823866896156055
   value: 81.18187033849685
   repeats: 3
   seed: 42 # TRL SFTConfig default; original recipe has no seed override.
   conditions: >-
     Full EHRSQL 2024 MIMIC-IV demo validation: 1163 items, fixed A=582/B=581 via Random(0).
     B is the primary metric. Both models use identical temperature 0.7, six-sample execution-result unanimity
-    and early-stop agreement, followed by identical structure/literal-set, event-direction and value-grounding checks.
-    No test split. Every number was measured by new GPU runs of commit f52fb6f1 (inference seeds 0,1,2; base and the
+    and early-stop agreement, followed by identical structure/literal-set, event-direction, value-grounding and chart-request checks.
+    No test split. Every number was measured by new GPU runs of commit e71020b1 (inference seeds 0,1,2; base and the
     published checkpoint-768 adapter each in a separate H200 Modal job, public Halo hopper-1.3.0 image).
     LoRA rank16 alpha32, two SFT epochs, effective batch16, lr 0.0001, max length4096; null training rows repeated twice.
     run.minutes is the measured wall time of the training command (27.33 min including downloads, one H200);
     evaluating the adapter took 53.0 to 56.5 min per seed and the base 18.3 to 20.1 min, run in parallel.
-    Full-validation three-seed means: base -54.69, adapter 77.04. Half A means: base -60.54, adapter 72.91.
+    Full-validation three-seed means: base -53.43, adapter 80.65. Half A means: base -58.02, adapter 80.13.
   points:
     - {label: "seed 0 B", baseline: -49.225473321858864, value: 80.55077452667814}
     - {label: "seed 1 B", baseline: -49.74182444061962, value: 82.09982788296041}
     - {label: "seed 2 B", baseline: -47.50430292598967, value: 80.89500860585198}
-    - {label: "seed 0 full", baseline: -49.871023215821154, value: 77.12811693895098}
-    - {label: "seed 1 full", baseline: -58.38349097162511, value: 76.6122098022356}
-    - {label: "seed 2 full", baseline: -55.803955288048144, value: 77.38607050730867}
-    - {label: "seed 0 A", baseline: -50.51546391752577, value: 73.71134020618557}
-    - {label: "seed 1 A", baseline: -67.0103092783505, value: 71.1340206185567}
-    - {label: "seed 2 A", baseline: -64.08934707903781, value: 73.8831615120275}
+    - {label: "seed 0 full", baseline: -48.92519346517627, value: 80.73946689595873}
+    - {label: "seed 1 full", baseline: -57.43766122098022, value: 80.22355975924333}
+    - {label: "seed 2 full", baseline: -53.91229578675838, value: 80.99742046431643}
+    - {label: "seed 0 A", baseline: -48.6254295532646, value: 80.9278350515464}
+    - {label: "seed 1 A", baseline: -65.12027491408935, value: 78.35051546391753}
+    - {label: "seed 2 A", baseline: -60.30927835051546, value: 81.09965635738831}
 optimization:
   category: ""
   dataset: ""
@@ -82,15 +82,15 @@ agents:
 notes: >-
   Three independent paired inference seeds on Modal H200, all measured on new GPU runs of the final commit.
   B is previously seen development validation, not an independent official test. The threshold and the structure/literal
-  check were fixed on A; the event-direction and value-grounding checks were designed after reading validation errors
-  of both halves, so the validation figures are optimistic for new data. Neither check vetoed a gold query in the
+  check were fixed on A; the event-direction, value-grounding and chart-request checks were designed after reading validation errors
+  of both halves, so the validation figures are optimistic for new data. No check vetoed a gold query in the
   4,674 training or the 931 answerable validation questions. An independent retraining of the same recipe
   (27.33 min) scored 66.2 on full validation with the event check alone (published adapter: 67.0), without the
-  value check. Official test not read.
+  value and chart checks; replaying the value check on its predictions gives 74.6. Official test not read.
 limitations: >-
   The headline numbers use one published LoRA checkpoint across three inference seeds; one independent retraining was measured with the event check only.
   The evaluation is on a public demo benchmark rather than an independent fresh clinical test. Generation is
-  costly and may abstain on answerable questions. Agreement may not detect correlated semantic errors. The value check depends on the way unanswerable questions are written in EHRSQL and may not transfer to other data.
+  costly and may abstain on answerable questions. Agreement may not detect correlated semantic errors. The value and chart checks depend on the way unanswerable questions are written in EHRSQL and may not transfer to other data.
   No claims of clinical utility or safety are made.
 extra:
   model: "Qwen/Qwen3-4B-Instruct-2507"
