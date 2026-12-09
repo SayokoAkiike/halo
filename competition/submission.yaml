@@ -34,7 +34,7 @@ result:
     published checkpoint-768 adapter each in a separate H200 Modal job, public Halo hopper-1.3.0 image).
     LoRA rank16 alpha32, two SFT epochs, effective batch16, lr 0.0001, max length4096; null training rows repeated twice.
     run.minutes is the measured wall time of the training command (27.33 min including downloads, one H200);
-    evaluating the adapter took 53.0 to 56.5 min per seed and the base 18.3 to 20.1 min, run in parallel.
+    evaluating the adapter took 47.1 to 57.1 min per seed and the base 18.3 to 19.6 min, run in parallel.
     Full-validation three-seed means: base -53.43, adapter 80.65. Half A means: base -58.02, adapter 80.13.
   points:
     - {label: "seed 0 B", baseline: -49.225473321858864, value: 80.55077452667814}
