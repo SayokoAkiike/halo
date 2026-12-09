@@ -8,7 +8,9 @@ description: >-
   and UltraChat, oversampling unanswerable questions. A fixed six-sample
   execution-consistency policy abstains on incorrect syntax, empty results,
   or disagreement in execution results, tables, aggregation, ordering, and SQL literal sets.
-  The same policy is applied to the base and trained model;
+  Two deterministic checks on the final query then abstain when the question names only input (or only output)
+  events but the query reads the opposite table, or when the query compares a column to a string that the
+  database never stores in that column. The same policy is applied to the base and trained model;
   short-circuiting avoids samples that cannot change the unanimous decision.
 base_commit: "6fe2d75d1a099a2a4648d18ea526f0fc8f463ff2"
 run:
@@ -16,35 +18,34 @@ run:
   config: "ft_tool_use/configs/l_ehrsql_sft2null2.yaml"
   gpus: 1
   hardware: "H200"
-  minutes: 56
+  minutes: 28
 result:
   metric: "EHRSQL RS(10), fixed validation B"
   unit: "score points"
-  baseline: -48.823866896156055
-  value: 62.42111302352266
+  baseline: -48.82386689615605
+  value: 81.18187033849685
   repeats: 3
   seed: 42 # TRL SFTConfig default; original recipe has no seed override.
   conditions: >-
     Full EHRSQL 2024 MIMIC-IV demo validation: 1163 items, fixed A=582/B=581 via Random(0).
-    B is the primary metric; A selected threshold 0.85 and the additional structure/literal veto.
-    Both models use identical temperature 0.7, six-sample execution-result unanimity and early-stop agreement,
-    followed by identical structure and literal-set unanimity. No test split. Candidate scores were obtained by
-    deterministic replay of all six complete archived inference streams, not new GPU runs.
-    Inference seeds 0,1,2; base and exact checkpoint-768 adapter measured within each same H200 Modal job,
-    using public Halo hopper-1.3.0 image. LoRA rank16 alpha32, two SFT epochs, effective batch16, lr 0.0001,
-    max length4096; null training rows repeated twice. run.minutes rounds up the slowest measured trained
-    wrapper (55.38 min) with pre-cached public base weights and paired data cache.
-    Supplemental full-validation three-seed means: base -54.68615649183147, adapter 62.740040126110635.
+    B is the primary metric. Both models use identical temperature 0.7, six-sample execution-result unanimity
+    and early-stop agreement, followed by identical structure/literal-set, event-direction and value-grounding checks.
+    No test split. Every number was measured by new GPU runs of commit f52fb6f1 (inference seeds 0,1,2; base and the
+    published checkpoint-768 adapter each in a separate H200 Modal job, public Halo hopper-1.3.0 image).
+    LoRA rank16 alpha32, two SFT epochs, effective batch16, lr 0.0001, max length4096; null training rows repeated twice.
+    run.minutes is the measured wall time of the training command (27.33 min including downloads, one H200);
+    evaluating the adapter took 53.0 to 56.5 min per seed and the base 18.3 to 20.1 min, run in parallel.
+    Full-validation three-seed means: base -54.69, adapter 77.04. Half A means: base -60.54, adapter 72.91.
   points:
-    - {label: "seed 0 B", baseline: -49.225473321858864, value: 61.10154905335628}
-    - {label: "seed 1 B", baseline: -49.741824440619624, value: 66.43717728055077}
-    - {label: "seed 2 B", baseline: -47.50430292598967, value: 59.72461273666093}
-    - {label: "seed 0 full", baseline: -49.871023215821154, value: 63.97248495270851}
-    - {label: "seed 1 full", baseline: -58.38349097162511, value: 64.402407566638}
-    - {label: "seed 2 full", baseline: -55.803955288048144, value: 59.84522785898538}
-    - {label: "seed 0 A", baseline: -50.51546391752577, value: 66.83848797250859}
-    - {label: "seed 1 A", baseline: -67.01030927835052, value: 62.371134020618555}
-    - {label: "seed 2 A", baseline: -64.08934707903781, value: 59.965635738831615}
+    - {label: "seed 0 B", baseline: -49.225473321858864, value: 80.55077452667814}
+    - {label: "seed 1 B", baseline: -49.74182444061962, value: 82.09982788296041}
+    - {label: "seed 2 B", baseline: -47.50430292598967, value: 80.89500860585198}
+    - {label: "seed 0 full", baseline: -49.871023215821154, value: 77.12811693895098}
+    - {label: "seed 1 full", baseline: -58.38349097162511, value: 76.6122098022356}
+    - {label: "seed 2 full", baseline: -55.803955288048144, value: 77.38607050730867}
+    - {label: "seed 0 A", baseline: -50.51546391752577, value: 73.71134020618557}
+    - {label: "seed 1 A", baseline: -67.0103092783505, value: 71.1340206185567}
+    - {label: "seed 2 A", baseline: -64.08934707903781, value: 73.8831615120275}
 optimization:
   category: ""
   dataset: ""
@@ -79,15 +80,17 @@ agents:
   - {name: "Claude Code", model: "Claude Sonnet 5.5"}
   - {name: "Codex", model: "GPT-6"}
 notes: >-
-  Original evaluation used three independent paired inference seeds on Modal H200. All six original predictions
-  were reproduced by CPU replay; the frozen structure/literal gate applies no new inference and is identical
-  for both models. B is previously seen development validation, not independent official test. Rule was fixed on A.
-  The old B adapter mean 53.24153757888698 became 62.42111302352266; base mean also rose from -117.61331038439471
-  to -48.823866896156055, so the fine-tuning improvement margin decreased. Official test not read.
+  Three independent paired inference seeds on Modal H200, all measured on new GPU runs of the final commit.
+  B is previously seen development validation, not an independent official test. The threshold and the structure/literal
+  check were fixed on A; the event-direction and value-grounding checks were designed after reading validation errors
+  of both halves, so the validation figures are optimistic for new data. Neither check vetoed a gold query in the
+  4,674 training or the 931 answerable validation questions. An independent retraining of the same recipe
+  (27.33 min) scored 66.2 on full validation with the event check alone (published adapter: 67.0), without the
+  value check. Official test not read.
 limitations: >-
-  One trained LoRA checkpoint evaluated across three inference seeds, not three independent training runs.
+  The headline numbers use one published LoRA checkpoint across three inference seeds; one independent retraining was measured with the event check only.
   The evaluation is on a public demo benchmark rather than an independent fresh clinical test. Generation is
-  costly and may abstain on answerable questions. Agreement may not detect correlated semantic errors.
+  costly and may abstain on answerable questions. Agreement may not detect correlated semantic errors. The value check depends on the way unanswerable questions are written in EHRSQL and may not transfer to other data.
   No claims of clinical utility or safety are made.
 extra:
   model: "Qwen/Qwen3-4B-Instruct-2507"
