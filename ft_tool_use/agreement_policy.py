@@ -35,12 +35,11 @@ def structure_literal_gate(sql, samples):
 
 
 def event_direction_gate(question, sql):
-    """Abstain when the question names input (or output) events but the SQL reads only the other table."""
+    """Abstain when the question names input (or output) events, or just inputs (outputs), but the SQL reads only the other table."""
     if sql == 'null':
         return sql
-    terms = {name for name in ('input', 'output') if re.search(rf'\b{name}[\s-]+events?\b', question, re.I)}
-    words = {name for name in ('input', 'output') if re.search(rf'\b{name}\b', question, re.I)}
-    if len(terms) != 1 or words != terms:
+    terms = {name for name in ('input', 'output') if re.search(rf'\b{name}s?\b', question, re.I)}
+    if len(terms) != 1:
         return sql
     stripped = re.sub(r"'(?:''|[^'])*'|--[^\n]*|/\*.*?\*/", " ", sql.lower(), flags=re.S)
     tables = {name for name in ('input', 'output') if re.search(rf'\b(?:from|join)\s+["`\[]?{name}events\b', stripped)}
@@ -94,3 +93,11 @@ def unanimous_agreement(sqls, sample_active, execute_greedy, execute_reply):
     accepted = set(active)
     selected = [sql if i in accepted else "null" for i, sql in enumerate(sqls)]
     return selected, sampled, round_counts
+
+
+VISUALIZATION_REQUEST = re.compile(r"\b(?:pie|bar|line|scatter)\s+(?:chart|plot|graph)s?\b|\b(?:plot|histogram|visuali[sz]ation)\b", re.I)
+
+
+def visualization_request_gate(question, sql):
+    """Abstain when the question asks for a chart: a query result is not a picture."""
+    return 'null' if sql != 'null' and VISUALIZATION_REQUEST.search(question) else sql

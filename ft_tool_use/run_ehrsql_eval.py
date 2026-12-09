@@ -20,7 +20,7 @@ from pathlib import Path
 import torch
 
 from ft_tool_use.agreement_policy import THRESHOLD as FIXED_UNANIMITY_THRESHOLD
-from ft_tool_use.agreement_policy import event_direction_gate, fixed_halves, structure_literal_gate, unanimous_agreement, value_grounding_gate
+from ft_tool_use.agreement_policy import event_direction_gate, fixed_halves, structure_literal_gate, unanimous_agreement, value_grounding_gate, visualization_request_gate
 from ft_tool_use.run_eval import generate_batch, load_model, strip_thinking
 QUERY_SECONDS = 60
 MAX_NEW_TOKENS = 400
@@ -241,6 +241,7 @@ def main():
     parser.add_argument("--early-stop-agreement", action="store_true", help="mode e only, six samples: freeze the previously A-selected 0.85 rule and stop on the first mismatch")
     parser.add_argument("--structure-literal-gate", action="store_true", help="require matching table, aggregate, ordering and literal sets after fixed execution unanimity")
     parser.add_argument("--event-direction-gate", action="store_true", help="abstain when the question names input (output) events and the SQL reads only the other table")
+    parser.add_argument("--visualization-request-gate", action="store_true", help="abstain when the question asks for a chart")
     parser.add_argument("--value-grounding-gate", action="store_true", help="abstain when the SQL compares a column to a string the database never stores in it")
     parser.add_argument("--validation-half", choices=["all", "b"], default="all", help="b: evaluate the complete original B half; requires fixed agreement and no --limit")
     args = parser.parse_args()
@@ -248,8 +249,8 @@ def main():
         parser.error("--early-stop-agreement requires --mode e --samples 6")
     if args.structure_literal_gate and not args.early_stop_agreement:
         parser.error("structure-literal gate requires fixed early-stop mode e")
-    if (args.event_direction_gate or args.value_grounding_gate) and not args.structure_literal_gate:
-        parser.error("event-direction and value-grounding gates require the structure-literal gate")
+    if (args.event_direction_gate or args.value_grounding_gate or args.visualization_request_gate) and not args.structure_literal_gate:
+        parser.error("event-direction, value-grounding and visualization-request gates require the structure-literal gate")
     if args.validation_half == "b" and (not args.early_stop_agreement or args.limit):
         parser.error("--validation-half b requires --early-stop-agreement and no --limit")
     torch.manual_seed(args.seed)
@@ -362,6 +363,10 @@ def main():
         value_exists = build_value_lookup(db_path)
         sqls = [value_grounding_gate(sql, value_exists) for sql in sqls]
         policy_stats.update(value_grounding_gate=True, value_grounding_vetoes=sum(a != b for a, b in zip(before, sqls)))
+    if args.visualization_request_gate:
+        before = list(sqls)
+        sqls = [visualization_request_gate(row["question"], sql) for row, sql in zip(valid, sqls)]
+        policy_stats.update(visualization_request_gate=True, visualization_request_vetoes=sum(a != b for a, b in zip(before, sqls)))
     pred_sql = dict(zip(ids, sqls))
     pred = {i: execute_query(sql, db_path, "pred", official) for i, sql in pred_sql.items()}
 

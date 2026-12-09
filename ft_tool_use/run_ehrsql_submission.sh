@@ -16,6 +16,7 @@ early_stop=false
 structure_literal_gate=false
 event_direction_gate=false
 value_grounding_gate=false
+visualization_request_gate=false
 validation_half=all
 batch_size=32
 while (($#)); do
@@ -25,6 +26,7 @@ while (($#)); do
     --structure-literal-gate) structure_literal_gate=true; shift ;;
     --event-direction-gate) event_direction_gate=true; shift ;;
     --value-grounding-gate) value_grounding_gate=true; shift ;;
+    --visualization-request-gate) visualization_request_gate=true; shift ;;
     --model|--adapter|--seed|--out|--data-dir|--validation-half|--batch-size)
       (($# >= 2)) || { usage >&2; exit 2; }
       key="$1"
@@ -65,4 +67,5 @@ if [[ "$early_stop" == true ]]; then args+=(--early-stop-agreement); fi
 if [[ "$structure_literal_gate" == true ]]; then args+=(--structure-literal-gate); fi
 if [[ "$event_direction_gate" == true ]]; then args+=(--event-direction-gate); fi
 if [[ "$value_grounding_gate" == true ]]; then args+=(--value-grounding-gate); fi
+if [[ "$visualization_request_gate" == true ]]; then args+=(--visualization-request-gate); fi
 python -m ft_tool_use.run_ehrsql_eval "${args[@]}"

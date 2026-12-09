@@ -13,6 +13,11 @@ class EventDirectionTests(unittest.TestCase):
         self.assertEqual(event_direction_gate("Top five output events?", INPUT_SQL), "null")
         self.assertEqual(event_direction_gate("Top five output events?", OUTPUT_SQL), OUTPUT_SQL)
 
+    def test_plural_without_events_counts(self):
+        self.assertEqual(event_direction_gate("Tell me the four most common inputs since 2100.", OUTPUT_SQL), "null")
+        self.assertEqual(event_direction_gate("Tell me the four most common inputs since 2100.", INPUT_SQL), INPUT_SQL)
+        self.assertEqual(event_direction_gate("Top outputs?", INPUT_SQL), "null")
+
     def test_leaves_unspecific_or_mixed_questions_alone(self):
         self.assertEqual(event_direction_gate("Top five events?", OUTPUT_SQL), OUTPUT_SQL)
         self.assertEqual(event_direction_gate("Input and output events?", OUTPUT_SQL), OUTPUT_SQL)
