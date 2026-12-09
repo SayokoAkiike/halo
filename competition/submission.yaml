@@ -27,7 +27,7 @@ result:
   repeats: 3
   seed: 42 # TRL SFTConfig default; original recipe has no seed override.
   conditions: >-
-    Full EHRSQL 2024 MIMIC-IV demo validation: 1163 items, fixed A=582/B=581 via Random(0).
+    Half B is no longer held out: the event-direction, value-grounding and chart-request checks were written after reading the validation errors of both halves, so every validation number here, B included, is optimistic for new data. Only the threshold and the structure/literal check were fixed on A before B was seen. Full EHRSQL 2024 MIMIC-IV demo validation: 1163 items, fixed A=582/B=581 via Random(0).
     B is the primary metric. Both models use identical temperature 0.7, six-sample execution-result unanimity
     and early-stop agreement, followed by identical structure/literal-set, event-direction, value-grounding and chart-request checks.
     No test split. Every number was measured by new GPU runs of commit e71020b1 (inference seeds 0,1,2; base and the
@@ -66,7 +66,7 @@ partner:
   used: ""
   url: ""
   video: ""
-final_review: false
+final_review: true
 trajectories: []
 builds_on:
   - "https://github.com/glee4810/ehrsql-2024"
