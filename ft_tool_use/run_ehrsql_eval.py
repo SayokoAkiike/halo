@@ -20,7 +20,7 @@ from pathlib import Path
 import torch
 
 from ft_tool_use.agreement_policy import THRESHOLD as FIXED_UNANIMITY_THRESHOLD
-from ft_tool_use.agreement_policy import fixed_halves, structure_literal_gate, unanimous_agreement
+from ft_tool_use.agreement_policy import event_direction_gate, fixed_halves, structure_literal_gate, unanimous_agreement
 from ft_tool_use.run_eval import generate_batch, load_model, strip_thinking
 QUERY_SECONDS = 60
 MAX_NEW_TOKENS = 400
@@ -223,12 +223,15 @@ def main():
     parser.add_argument("--seed", type=int, default=0, help="mode e/f: seed of the sampled queries")
     parser.add_argument("--early-stop-agreement", action="store_true", help="mode e only, six samples: freeze the previously A-selected 0.85 rule and stop on the first mismatch")
     parser.add_argument("--structure-literal-gate", action="store_true", help="require matching table, aggregate, ordering and literal sets after fixed execution unanimity")
+    parser.add_argument("--event-direction-gate", action="store_true", help="abstain when the question names input (output) events and the SQL reads only the other table")
     parser.add_argument("--validation-half", choices=["all", "b"], default="all", help="b: evaluate the complete original B half; requires fixed agreement and no --limit")
     args = parser.parse_args()
     if args.early_stop_agreement and (args.mode != "e" or args.samples != SAMPLES):
         parser.error("--early-stop-agreement requires --mode e --samples 6")
     if args.structure_literal_gate and not args.early_stop_agreement:
         parser.error("structure-literal gate requires fixed early-stop mode e")
+    if args.event_direction_gate and not args.structure_literal_gate:
+        parser.error("event-direction gate requires the structure-literal gate")
     if args.validation_half == "b" and (not args.early_stop_agreement or args.limit):
         parser.error("--validation-half b requires --early-stop-agreement and no --limit")
     torch.manual_seed(args.seed)
@@ -332,6 +335,10 @@ def main():
         destination = Path(args.out)
         destination.mkdir(parents=True, exist_ok=True)
         (destination / "pre_structure_literal_prediction.json").write_text(json.dumps(dict(zip(ids, before))))
+    if args.event_direction_gate:
+        before = list(sqls)
+        sqls = [event_direction_gate(row["question"], sql) for row, sql in zip(valid, sqls)]
+        policy_stats.update(event_direction_gate=True, event_direction_vetoes=sum(a != b for a, b in zip(before, sqls)))
     pred_sql = dict(zip(ids, sqls))
     pred = {i: execute_query(sql, db_path, "pred", official) for i, sql in pred_sql.items()}
 

@@ -14,6 +14,7 @@ out=''
 data_dir=''
 early_stop=false
 structure_literal_gate=false
+event_direction_gate=false
 validation_half=all
 batch_size=32
 while (($#)); do
@@ -21,6 +22,7 @@ while (($#)); do
     --help|-h) usage; exit 0 ;;
     --early-stop-agreement) early_stop=true; shift ;;
     --structure-literal-gate) structure_literal_gate=true; shift ;;
+    --event-direction-gate) event_direction_gate=true; shift ;;
     --model|--adapter|--seed|--out|--data-dir|--validation-half|--batch-size)
       (($# >= 2)) || { usage >&2; exit 2; }
       key="$1"
@@ -59,4 +61,5 @@ args=(--model "$model" --ehrsql-dir "$data_dir" --out "$out" --mode e --samples 
 if [[ -n "$adapter" ]]; then args+=(--adapter "$adapter"); fi
 if [[ "$early_stop" == true ]]; then args+=(--early-stop-agreement); fi
 if [[ "$structure_literal_gate" == true ]]; then args+=(--structure-literal-gate); fi
+if [[ "$event_direction_gate" == true ]]; then args+=(--event-direction-gate); fi
 python -m ft_tool_use.run_ehrsql_eval "${args[@]}"

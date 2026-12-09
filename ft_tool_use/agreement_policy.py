@@ -34,6 +34,19 @@ def structure_literal_gate(sql, samples):
     return sql if all((structural_signature(s), literal_signature(s)) == expected for s in samples) else 'null'
 
 
+def event_direction_gate(question, sql):
+    """Abstain when the question names input (or output) events but the SQL reads only the other table."""
+    if sql == 'null':
+        return sql
+    terms = {name for name in ('input', 'output') if re.search(rf'\b{name}[\s-]+events?\b', question, re.I)}
+    words = {name for name in ('input', 'output') if re.search(rf'\b{name}\b', question, re.I)}
+    if len(terms) != 1 or words != terms:
+        return sql
+    stripped = re.sub(r"'(?:''|[^'])*'|--[^\n]*|/\*.*?\*/", " ", sql.lower(), flags=re.S)
+    tables = {name for name in ('input', 'output') if re.search(rf'\b(?:from|join)\s+["`\[]?{name}events\b', stripped)}
+    return 'null' if tables and terms.isdisjoint(tables) else sql
+
+
 def fixed_halves(ids):
     """Return the original fixed Random(0) split for the supplied full ID list."""
     ids = sorted(ids)
