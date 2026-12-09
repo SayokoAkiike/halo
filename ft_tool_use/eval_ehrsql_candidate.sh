@@ -13,6 +13,6 @@ candidate="${1:-Akisayo/halo-ehrsql-null2-lora}"
 seed="${2:-0}"
 out="${3:-$(mktemp -d /tmp/halo-ehrsql-XXXXXX)}"
 dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-args=(--model "$base" --seed "$seed" --out "$out" --early-stop-agreement --structure-literal-gate --event-direction-gate --validation-half all)
+args=(--model "$base" --seed "$seed" --out "$out" --early-stop-agreement --structure-literal-gate --event-direction-gate --value-grounding-gate --validation-half all)
 if [[ "$candidate" != "$base" ]]; then args+=(--adapter "$candidate"); fi
 bash "$dir/run_ehrsql_submission.sh" "${args[@]}"

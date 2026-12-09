@@ -20,7 +20,7 @@ from pathlib import Path
 import torch
 
 from ft_tool_use.agreement_policy import THRESHOLD as FIXED_UNANIMITY_THRESHOLD
-from ft_tool_use.agreement_policy import event_direction_gate, fixed_halves, structure_literal_gate, unanimous_agreement
+from ft_tool_use.agreement_policy import event_direction_gate, fixed_halves, structure_literal_gate, unanimous_agreement, value_grounding_gate
 from ft_tool_use.run_eval import generate_batch, load_model, strip_thinking
 QUERY_SECONDS = 60
 MAX_NEW_TOKENS = 400
@@ -62,6 +62,23 @@ def extract_sql(text):
     block = re.search(r"```(?:sql)?\s*(.*?)```", text, flags=re.DOTALL | re.IGNORECASE)
     sql = (block.group(1) if block else text).strip()
     return "null" if re.fullmatch(r"null\.?", sql, flags=re.IGNORECASE) else sql
+
+
+def build_value_lookup(db_path):
+    """Return value_exists(table, column, value) over the read-only database; unknown tables and columns count as present."""
+    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    columns = {name: {row[1] for row in con.execute(f'PRAGMA table_info("{name}")')} for (name,) in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    seen = {}
+
+    def value_exists(table, column, value):
+        if column not in columns.get(table, ()):
+            return True
+        key = table, column, value
+        if key not in seen:
+            seen[key] = con.execute(f'SELECT 1 FROM "{table}" WHERE "{column}" = ? LIMIT 1', (value,)).fetchone() is not None
+        return seen[key]
+
+    return value_exists
 
 
 def run_sql(sql, db_path, official):
@@ -224,14 +241,15 @@ def main():
     parser.add_argument("--early-stop-agreement", action="store_true", help="mode e only, six samples: freeze the previously A-selected 0.85 rule and stop on the first mismatch")
     parser.add_argument("--structure-literal-gate", action="store_true", help="require matching table, aggregate, ordering and literal sets after fixed execution unanimity")
     parser.add_argument("--event-direction-gate", action="store_true", help="abstain when the question names input (output) events and the SQL reads only the other table")
+    parser.add_argument("--value-grounding-gate", action="store_true", help="abstain when the SQL compares a column to a string the database never stores in it")
     parser.add_argument("--validation-half", choices=["all", "b"], default="all", help="b: evaluate the complete original B half; requires fixed agreement and no --limit")
     args = parser.parse_args()
     if args.early_stop_agreement and (args.mode != "e" or args.samples != SAMPLES):
         parser.error("--early-stop-agreement requires --mode e --samples 6")
     if args.structure_literal_gate and not args.early_stop_agreement:
         parser.error("structure-literal gate requires fixed early-stop mode e")
-    if args.event_direction_gate and not args.structure_literal_gate:
-        parser.error("event-direction gate requires the structure-literal gate")
+    if (args.event_direction_gate or args.value_grounding_gate) and not args.structure_literal_gate:
+        parser.error("event-direction and value-grounding gates require the structure-literal gate")
     if args.validation_half == "b" and (not args.early_stop_agreement or args.limit):
         parser.error("--validation-half b requires --early-stop-agreement and no --limit")
     torch.manual_seed(args.seed)
@@ -339,6 +357,11 @@ def main():
         before = list(sqls)
         sqls = [event_direction_gate(row["question"], sql) for row, sql in zip(valid, sqls)]
         policy_stats.update(event_direction_gate=True, event_direction_vetoes=sum(a != b for a, b in zip(before, sqls)))
+    if args.value_grounding_gate:
+        before = list(sqls)
+        value_exists = build_value_lookup(db_path)
+        sqls = [value_grounding_gate(sql, value_exists) for sql in sqls]
+        policy_stats.update(value_grounding_gate=True, value_grounding_vetoes=sum(a != b for a, b in zip(before, sqls)))
     pred_sql = dict(zip(ids, sqls))
     pred = {i: execute_query(sql, db_path, "pred", official) for i, sql in pred_sql.items()}
 

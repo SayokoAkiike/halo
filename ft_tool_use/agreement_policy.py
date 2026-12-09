@@ -47,6 +47,19 @@ def event_direction_gate(question, sql):
     return 'null' if tables and terms.isdisjoint(tables) else sql
 
 
+EQUALITY_LITERAL = re.compile(r"\b([a-z_]+)\.([a-z_]+)\s*=\s*'((?:''|[^'])*)'", re.I)
+
+
+def value_grounding_gate(sql, value_exists):
+    """Abstain when the SQL compares a column to a string that the database never stores in that column."""
+    if sql == 'null':
+        return sql
+    for table, column, value in EQUALITY_LITERAL.findall(sql):
+        if not value_exists(table.lower(), column.lower(), value.replace("''", "'")):
+            return 'null'
+    return sql
+
+
 def fixed_halves(ids):
     """Return the original fixed Random(0) split for the supplied full ID list."""
     ids = sorted(ids)
