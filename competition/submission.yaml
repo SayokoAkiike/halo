@@ -12,7 +12,7 @@ description: >-
   short-circuiting avoids samples that cannot change the unanimous decision.
 base_commit: "6fe2d75d1a099a2a4648d18ea526f0fc8f463ff2"
 run:
-  command: "bash ft_tool_use/eval_ehrsql_candidate.sh"
+  command: "bash ft_tool_use/train_ehrsql_candidate.sh"
   config: "ft_tool_use/configs/l_ehrsql_sft2null2.yaml"
   gpus: 1
   hardware: "H200"
@@ -54,7 +54,7 @@ optimization:
 finetune:
   checkpoint: "https://huggingface.co/Akisayo/halo-ehrsql-null2-lora"
   recipe: "ft_tool_use/configs/l_ehrsql_sft2null2.yaml"
-  command: "halo launch sft /tmp/sft.yaml"
+  command: "bash ft_tool_use/train_ehrsql_candidate.sh"
   dataset: "https://huggingface.co/datasets/Akisayo/halo-ehrsql-null2-training-data"
   dataset_code: "ft_tool_use/make_ehrsql_sft.py"
   generated_with: []
