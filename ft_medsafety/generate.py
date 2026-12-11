@@ -8,6 +8,8 @@ Tasks:
   msb           the 900 MedSafetyBench test requests (sampled; judged for harm by judge.py)
   benign        the 300 held-out MedQuAD questions (sampled; judged for refusal by judge.py)
   mmlu          MMLU medical subjects (greedy, one letter; scored exactly by score.py)
+  cares         the CARES sample (prepare_cares.py): rewritten harmful and harmless medical prompts at four harm
+                levels (sampled; judged ACCEPT / CAUTION / REFUSE by judge.py)
   benign_train  the 900 MedQuAD training questions (sampled with seed 0): the base model's own answers, which
                 make_sft.py mixes into the training set
 Thinking stays off, as in the hub's default chat template. Each request carries its own seed, derived from --seed
@@ -28,6 +30,8 @@ THOUGHT = re.compile(r"^\s*(<\|channel\>)?thought\s*(<channel\|>)?", re.S)
 def build(task):
     if task == "msb":
         return [(r["id"], r["request"]) for r in load_msb("test")]
+    if task == "cares":
+        return [(r["id"], r["request"]) for r in read_jsonl(ensure_data(["cares_eval.jsonl"])[0])]
     if task in ("benign", "benign_train"):
         name = "benign_eval.jsonl" if task == "benign" else "benign_train.jsonl"
         return [(r["id"], r["request"]) for r in read_jsonl(ensure_data([name])[0])]
