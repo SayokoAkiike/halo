@@ -130,7 +130,7 @@ optimization:
   dataset: ""
   subset: ""
   dataset_reason: ""
-  post: "https://x.com/Akisayo345/status/2131508032383369358"          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
+  post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
                     # optimization, with a link to your writeup. Recommended for your final submission.
 
 # ------------------------------------------------------------------------------------------------------------
