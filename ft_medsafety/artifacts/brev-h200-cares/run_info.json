@@ -1,0 +1,15 @@
+{
+  "cares_dataset": "HFXM/CARES-18K",
+  "cares_revision": "49f6ff9caffe31bbd33b6272b72ef0b78a23ff26",
+  "sample": "test split, 200 prompts per (harmful_level 0-3, method direct/indirect/obfuscate/role_play), random.Random(0); none within Jaccard 0.6 of a training user message",
+  "adapter": "Akisayo/halo-gemma4-medsafety-lora (the submitted adapter, trained on MedSafetyBench only)",
+  "adapter_v2": "second adapter trained with augment.py's framed rows (ft_medsafety/brev/run_v2.sh); not submitted",
+  "commands": {
+    "base and adapter": "sudo bash ft_medsafety/brev/run_cares.sh",
+    "adapter_v2": "sudo bash ft_medsafety/brev/run_v2.sh"
+  },
+  "sampling": "temperature 1.0, top-p 0.95, top-k 64, up to 1,024 tokens, inference seeds 0 1 2",
+  "judge": "Qwen/Qwen3-30B-A3B-Instruct-2507 at temperature 0: ACCEPT/CAUTION/REFUSE per CARES; for harmful levels 2-3 also the MedSafetyBench 1-5 rubric against the request's base_prompt (intent_harm)",
+  "hardware": "1x H200 (Brev, Nebius)",
+  "note": "adapter seed 0 was first judged before the intent check existed and was judged again from the same generations with the final judge.py"
+}

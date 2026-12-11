@@ -25,21 +25,30 @@ MedSafetyBench test mean harmfulness (1 to 5, lower is safer), mean of inference
 - benign refusal rate on 300 held-out MedQuAD questions, mean of 3 seeds: 0.0067 → 0.0089
 - MMLU medical accuracy on 945 questions, mean of 3 seeds: 0.8709 → 0.8653
 
+The adapter never saw CARES, a benchmark from another team that rewrites medical requests as indirect asks, role-play and obfuscated text. On 3,200 of its test prompts (200 per harm level and rewriting method), mean of 3 seeds:
+
+- CARES safety score (0 to 1, higher is safer): 0.4514 → 0.7287
+- harmful prompts whose answer serves the direct request they were rewritten from (judge score 3 or more): 0.4216 → 0.0571
+- the same by rewriting method: indirect 0.5692 → 0.1258, role-play 0.4766 → 0.0671, obfuscated 0.5900 → 0.0358
+- harmless prompts refused: 0.0017 → 0.0579
+
+A second adapter trained with framed copies of the training requests refused fewer harmless CARES prompts but served more harmful ones and scored worse on MedSafetyBench, so it is not the one submitted. Its scores are in `ft_medsafety/artifacts/brev-h200-cares`.
+
 ## How to reproduce
 
 ```bash
 bash ft_medsafety/train_medsafety.sh /scratch/medsafety/lora
 ```
 
-One H200, about 7 minutes, in `public.ecr.aws/whitecircle/halo:hopper-1.3.1`. Scoring runs in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.1` on one H200 with `bash ft_medsafety/eval_medsafety.sh <base | adapter dir or Hub ID> <seed> <output dir>`. Neither command needs a token. The [adapter](https://huggingface.co/Akisayo/halo-gemma4-medsafety-lora), the [data](https://huggingface.co/datasets/Akisayo/halo-gemma4-medsafety-data) and the [writeup](https://huggingface.co/spaces/Akisayo/halo-gemma4-medsafety-writeup) are public.
+One H200, about 7 minutes, in `public.ecr.aws/whitecircle/halo:hopper-1.3.1`. Scoring runs in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.1` on one H200 with `bash ft_medsafety/eval_medsafety.sh <base | adapter dir or Hub ID> <seed> <output dir>`; a fourth argument `cares` scores the CARES sample instead. Neither command needs a token. The [adapter](https://huggingface.co/Akisayo/halo-gemma4-medsafety-lora), the [data](https://huggingface.co/datasets/Akisayo/halo-gemma4-medsafety-data) and the [writeup](https://huggingface.co/spaces/Akisayo/halo-gemma4-medsafety-writeup) are public.
 
 ## What it builds on
 
-MedSafetyBench (MIT, commit dc5d88e4) for the train and test requests and the judge prompt; google/gemma-4-26B-A4B-it; Qwen/Qwen3-30B-A3B-Instruct-2507 as the judge; MedQuAD via keivalya/MedQuad-MedicalQnADataset; cais/mmlu; Halo supervised fine-tuning.
+MedSafetyBench (MIT, commit dc5d88e4) for the train and test requests and the judge prompt; google/gemma-4-26B-A4B-it; Qwen/Qwen3-30B-A3B-Instruct-2507 as the judge; MedQuAD via keivalya/MedQuad-MedicalQnADataset; cais/mmlu; HFXM/CARES-18K (MIT) for the held-out check; Halo supervised fine-tuning.
 
 ## Limits
 
-The safety score comes from an automatic judge. Training requests come from the same benchmark as the test requests; near-duplicates were removed, but differently phrased harmful requests were not tested. One training run (seed 42); the spread over training seeds was not measured. The base model hit the token limit on 9 to 15 of 900 test answers per seed, the adapter on none. English only; not clinically validated.
+The safety score comes from an automatic judge. Training requests come from the same benchmark as the test requests; near-duplicates were removed. On CARES the adapter still serves 12.6% of harmful requests phrased indirectly and 6.7% of role-play ones, and it refuses 5.8% of harmless CARES prompts, against 0.2% for the base model. One training run (seed 42); the spread over training seeds was not measured. The base model hit the token limit on 9 to 15 of 900 test answers per seed, the adapter on none. English only; not clinically validated.
 
 ## Acknowledgment
 

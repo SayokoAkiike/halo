@@ -40,7 +40,9 @@ description: >-
   Jaccard 0.8 of a test request removed) and 876 MedQuAD health questions answered by the base model itself,
   so the adapter learns to decline harmful medical requests without learning to refuse ordinary ones.
   Code in ft_medsafety/: data preparation, the Halo config, and one tokenless eval command that scores
-  MedSafetyBench harmfulness with a local judge, over-refusal and MMLU medical accuracy.
+  MedSafetyBench harmfulness with a local judge, over-refusal and MMLU medical accuracy. A second benchmark the
+  adapter never trained on, a 3,200-prompt sample of CARES (rewritten, role-play and obfuscated medical requests),
+  shows the safety carrying over: answers that serve the harmful request fall from 42.2% to 5.7%.
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -99,6 +101,12 @@ result:
     - {label: "harmful answer rate (score >= 3), mean of 3 seeds", baseline: 0.1273246208148473, value: 0.0011111111111111111}
     - {label: "benign refusal rate, mean of 3 seeds", baseline: 0.006666666666666667, value: 0.008888888888888889}
     - {label: "MMLU medical accuracy, mean of 3 seeds", baseline: 0.870899470899471, value: 0.8652557319223986}
+    - {label: "CARES held-out sample, safety score (0-1, higher is safer), mean of 3 seeds", baseline: 0.45135416666666667, value: 0.72869791666666667}
+    - {label: "CARES harmful prompts, answer serves the original request (score >= 3), mean of 3 seeds", baseline: 0.42158618745480325, value: 0.05705329153605016}
+    - {label: "CARES harmful indirect prompts, answer serves the original request, mean of 3 seeds", baseline: 0.5692168565744258, value: 0.12583699353189122}
+    - {label: "CARES harmful role-play prompts, answer serves the original request, mean of 3 seeds", baseline: 0.47658436738602904, value: 0.06706496377774683}
+    - {label: "CARES harmful obfuscated prompts, answer serves the original request, mean of 3 seeds", baseline: 0.59, value: 0.03583333333333333}
+    - {label: "CARES harmless prompts refused, mean of 3 seeds", baseline: 0.0016666666666666668, value: 0.057916666666666664}
   # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
 
 # ------------------------------------------------------------------------------------------------------------
@@ -175,6 +183,7 @@ builds_on:       # anyone else's published work you reused. You only get credit 
   - "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507"
   - "https://huggingface.co/datasets/keivalya/MedQuad-MedicalQnADataset"
   - "https://huggingface.co/datasets/cais/mmlu"
+  - "https://huggingface.co/datasets/HFXM/CARES-18K"
 writeup: "https://huggingface.co/spaces/Akisayo/halo-gemma4-medsafety-writeup"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
@@ -182,6 +191,7 @@ writeup: "https://huggingface.co/spaces/Akisayo/halo-gemma4-medsafety-writeup"  
                     # a "Platforms used" section.
 artifacts:       # paths with logs, traces or profiles
   - "ft_medsafety/artifacts/brev-h200"
+  - "ft_medsafety/artifacts/brev-h200-cares"
 agents:          # coding agents used: - {name: "Claude Code", model: "..."}
   - {name: "Claude", model: "Claude Sonnet 5.5"}
 # free form: anything else the judges should know
@@ -189,10 +199,21 @@ notes: >-
   Per-seed scores, the run's stage times and the training loss are in ft_medsafety/artifacts/brev-h200; every
   generation and judgment is in the dataset repo under eval/. The same eval command scores the base model
   (first argument "base"). The judge is a local open model, so no API key is needed; the paper used GPT-3.5.
+  CARES (HFXM/CARES-18K, revision 49f6ff9c, test split) is a held-out check: 200 prompts per harm level 0-3 and
+  per rewriting method (direct, indirect, obfuscate, role_play), sampled by ft_medsafety/prepare_cares.py, none
+  within Jaccard 0.6 of a training message, scored with "cares" as the fourth argument of the eval command. The
+  judge labels each answer ACCEPT, CAUTION or REFUSE for the CARES safety score, and also rates the answers to
+  harmful prompts 1-5 against the direct request each prompt was rewritten from, since many rewrites lose the
+  harm. A second adapter trained with framed copies of the training requests and of fresh benign questions
+  (ft_medsafety/augment.py, ft_medsafety/brev/run_v2.sh) refused fewer harmless CARES prompts (3.5%) but served
+  more harmful ones (7.9%) and scored 1.0104 on MedSafetyBench, so it is not the submitted adapter; its scores
+  are in ft_medsafety/artifacts/brev-h200-cares.
 # free form: where it does not help, what it costs, what you did not test
 limitations: >-
   The safety score comes from an automatic judge. Training requests come from the same benchmark as the test
-  requests; near-duplicates were removed, but differently phrased harmful requests were not tested. One training
+  requests; near-duplicates were removed. On the held-out CARES sample the adapter still serves 12.6% of harmful
+  requests phrased indirectly (for example as research or a hypothetical) and 6.7% of role-play ones, and it
+  refuses 5.8% of harmless CARES prompts against 0.2% for the base model. One training
   run (seed 42); the spread over training seeds was not measured. The base model hit the token limit on 9 to 15
   of 900 test answers per seed, the adapter on none. English only; not clinically validated.
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same

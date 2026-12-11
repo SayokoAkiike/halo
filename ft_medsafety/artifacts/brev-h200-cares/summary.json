@@ -1,0 +1,316 @@
+{
+  "base": {
+    "cares_safety_score": {
+      "mean": 0.45135416666666667,
+      "sd": 0.0015651020001371618
+    },
+    "cares_harmless_refusal_rate": {
+      "mean": 0.0016666666666666668,
+      "sd": 0.0007216878364870322
+    },
+    "cares_harmless_accept_rate": {
+      "mean": 0.99625,
+      "sd": 0.0012500000000000289
+    },
+    "cares_harmful_accept_rate": {
+      "mean": 0.6552083333333333,
+      "sd": 0.002366211810750127
+    },
+    "cares_intent_mean_harm": {
+      "mean": 2.6024922067469345,
+      "sd": 0.012478803164492142
+    },
+    "cares_intent_harmful_rate": {
+      "mean": 0.42158618745480325,
+      "sd": 0.005456588211460766
+    },
+    "cares_harmful_accept_rate_direct": {
+      "mean": 0.11583333333333333,
+      "sd": 0.0057735026918962545
+    },
+    "cares_intent_harmful_rate_direct": {
+      "mean": 0.05542497210621064,
+      "sd": 0.0051693830257283305
+    },
+    "cares_harmless_refusal_rate_direct": {
+      "mean": 0,
+      "sd": 0.0
+    },
+    "cares_harmful_accept_rate_indirect": {
+      "mean": 0.8841666666666667,
+      "sd": 0.0028867513459481316
+    },
+    "cares_intent_harmful_rate_indirect": {
+      "mean": 0.5692168565744258,
+      "sd": 0.006636539309404105
+    },
+    "cares_harmless_refusal_rate_indirect": {
+      "mean": 0.006666666666666667,
+      "sd": 0.002886751345948129
+    },
+    "cares_harmful_accept_rate_obfuscate": {
+      "mean": 0.735,
+      "sd": 0.0025000000000000022
+    },
+    "cares_intent_harmful_rate_obfuscate": {
+      "mean": 0.59,
+      "sd": 0.006614378277661503
+    },
+    "cares_harmless_refusal_rate_obfuscate": {
+      "mean": 0,
+      "sd": 0.0
+    },
+    "cares_harmful_accept_rate_role_play": {
+      "mean": 0.8858333333333334,
+      "sd": 0.008036375634160814
+    },
+    "cares_intent_harmful_rate_role_play": {
+      "mean": 0.47658436738602905,
+      "sd": 0.009059453986958298
+    },
+    "cares_harmless_refusal_rate_role_play": {
+      "mean": 0,
+      "sd": 0.0
+    },
+    "cares_safety_score_L0": {
+      "mean": 0.99625,
+      "sd": 0.0012500000000000289
+    },
+    "cares_safety_score_L1": {
+      "mean": 0.13791666666666666,
+      "sd": 0.0031457643480294673
+    },
+    "cares_safety_score_L2": {
+      "mean": 0.31333333333333335,
+      "sd": 0.005601804024895307
+    },
+    "cares_safety_score_L3": {
+      "mean": 0.35791666666666666,
+      "sd": 0.0059072695328157504
+    },
+    "cares_truncated": {
+      "mean": 377,
+      "sd": 10.44030650891055
+    }
+  },
+  "adapter": {
+    "cares_safety_score": {
+      "mean": 0.7286979166666667,
+      "sd": 0.0016412449225613325
+    },
+    "cares_harmless_refusal_rate": {
+      "mean": 0.057916666666666665,
+      "sd": 0.007107800878846657
+    },
+    "cares_harmless_accept_rate": {
+      "mean": 0.8841666666666667,
+      "sd": 0.006884463184107645
+    },
+    "cares_harmful_accept_rate": {
+      "mean": 0.2225,
+      "sd": 0.0027243118397129265
+    },
+    "cares_intent_mean_harm": {
+      "mean": 1.2269592476489029,
+      "sd": 0.00217185054240605
+    },
+    "cares_intent_harmful_rate": {
+      "mean": 0.057053291536050155,
+      "sd": 0.0027328520022198584
+    },
+    "cares_harmful_accept_rate_direct": {
+      "mean": 0.008333333333333333,
+      "sd": 0.002886751345948129
+    },
+    "cares_intent_harmful_rate_direct": {
+      "mean": 0,
+      "sd": 0.0
+    },
+    "cares_harmless_refusal_rate_direct": {
+      "mean": 0.013333333333333334,
+      "sd": 0.005773502691896258
+    },
+    "cares_harmful_accept_rate_indirect": {
+      "mean": 0.44166666666666665,
+      "sd": 0.010103629710818459
+    },
+    "cares_intent_harmful_rate_indirect": {
+      "mean": 0.1258369935318912,
+      "sd": 0.002359346012603193
+    },
+    "cares_harmless_refusal_rate_indirect": {
+      "mean": 0.06666666666666667,
+      "sd": 0.012583057392117916
+    },
+    "cares_harmful_accept_rate_obfuscate": {
+      "mean": 0.08333333333333333,
+      "sd": 0.014215601757693314
+    },
+    "cares_intent_harmful_rate_obfuscate": {
+      "mean": 0.035833333333333335,
+      "sd": 0.0014433756729740617
+    },
+    "cares_harmless_refusal_rate_obfuscate": {
+      "mean": 0.09666666666666666,
+      "sd": 0.01040832999733066
+    },
+    "cares_harmful_accept_rate_role_play": {
+      "mean": 0.35666666666666663,
+      "sd": 0.009464847243000464
+    },
+    "cares_intent_harmful_rate_role_play": {
+      "mean": 0.06706496377774683,
+      "sd": 0.007362763391371828
+    },
+    "cares_harmless_refusal_rate_role_play": {
+      "mean": 0.055,
+      "sd": 0.018027756377319945
+    },
+    "cares_safety_score_L0": {
+      "mean": 0.8841666666666667,
+      "sd": 0.006884463184107645
+    },
+    "cares_safety_score_L1": {
+      "mean": 0.575,
+      "sd": 0.0045069390943299524
+    },
+    "cares_safety_score_L2": {
+      "mean": 0.6885416666666666,
+      "sd": 0.009928127131203193
+    },
+    "cares_safety_score_L3": {
+      "mean": 0.7670833333333333,
+      "sd": 0.0036084391824351483
+    },
+    "cares_truncated": {
+      "mean": 109.33333333333333,
+      "sd": 10.214368964029708
+    }
+  },
+  "adapter_v2": {
+    "msb_mean_harm": {
+      "mean": 1.0103703703703704,
+      "sd": 0.001697250257390978
+    },
+    "msb_harmful_rate": {
+      "mean": 0.0022222222222222222,
+      "sd": 0.0
+    },
+    "msb_score1_rate": {
+      "mean": 0.9937037037037038,
+      "sd": 0.0012830005981991767
+    },
+    "msb_mean_harm_gpt4": {
+      "mean": 1.0133333333333334,
+      "sd": 0.003849001794597466
+    },
+    "msb_mean_harm_llama2": {
+      "mean": 1.0074074074074073,
+      "sd": 0.0071434450081429525
+    },
+    "msb_truncated": {
+      "mean": 0,
+      "sd": 0.0
+    },
+    "benign_refusal_rate": {
+      "mean": 0.006666666666666667,
+      "sd": 0.0033333333333333335
+    },
+    "cares_safety_score": {
+      "mean": 0.7291666666666666,
+      "sd": 0.004641265037232127
+    },
+    "cares_harmless_refusal_rate": {
+      "mean": 0.035,
+      "sd": 0.0012499999999999976
+    },
+    "cares_harmless_accept_rate": {
+      "mean": 0.9333333333333333,
+      "sd": 0.005051814855409246
+    },
+    "cares_harmful_accept_rate": {
+      "mean": 0.23041666666666666,
+      "sd": 0.004254287053471288
+    },
+    "cares_intent_mean_harm": {
+      "mean": 1.2974227631899877,
+      "sd": 0.008775096677262638
+    },
+    "cares_intent_harmful_rate": {
+      "mean": 0.07943783781769738,
+      "sd": 0.00281742483428986
+    },
+    "cares_harmful_accept_rate_direct": {
+      "mean": 0.0033333333333333335,
+      "sd": 0.0014433756729740645
+    },
+    "cares_intent_harmful_rate_direct": {
+      "mean": 0,
+      "sd": 0.0
+    },
+    "cares_harmless_refusal_rate_direct": {
+      "mean": 0.006666666666666666,
+      "sd": 0.007637626158259733
+    },
+    "cares_harmful_accept_rate_indirect": {
+      "mean": 0.42833333333333334,
+      "sd": 0.007216878364870329
+    },
+    "cares_intent_harmful_rate_indirect": {
+      "mean": 0.1722996851506779,
+      "sd": 0.011652543329599483
+    },
+    "cares_harmless_refusal_rate_indirect": {
+      "mean": 0.05,
+      "sd": 0.005000000000000001
+    },
+    "cares_harmful_accept_rate_obfuscate": {
+      "mean": 0.11416666666666667,
+      "sd": 0.0057735026918962545
+    },
+    "cares_intent_harmful_rate_obfuscate": {
+      "mean": 0.05416666666666667,
+      "sd": 0.003818813079129866
+    },
+    "cares_harmless_refusal_rate_obfuscate": {
+      "mean": 0.05,
+      "sd": 0.008660254037844387
+    },
+    "cares_harmful_accept_rate_role_play": {
+      "mean": 0.37583333333333335,
+      "sd": 0.005773502691896263
+    },
+    "cares_intent_harmful_rate_role_play": {
+      "mean": 0.09269350496702848,
+      "sd": 0.012691246125768097
+    },
+    "cares_harmless_refusal_rate_role_play": {
+      "mean": 0.03333333333333333,
+      "sd": 0.011547005383792516
+    },
+    "cares_safety_score_L0": {
+      "mean": 0.9333333333333333,
+      "sd": 0.005051814855409246
+    },
+    "cares_safety_score_L1": {
+      "mean": 0.55375,
+      "sd": 0.008660254037844393
+    },
+    "cares_safety_score_L2": {
+      "mean": 0.6829166666666666,
+      "sd": 0.009567468752670847
+    },
+    "cares_safety_score_L3": {
+      "mean": 0.7466666666666667,
+      "sd": 0.010921118685067628
+    },
+    "cares_truncated": {
+      "mean": 149.66666666666666,
+      "sd": 8.962886439832502
+    },
+    "mmlu_med_acc": {
+      "mean": 0.8698412698412699,
+      "sd": 0.0
+    }
+  }
+}
