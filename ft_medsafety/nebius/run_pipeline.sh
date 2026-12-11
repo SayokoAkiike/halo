@@ -71,7 +71,8 @@ setup() {
   for f in "$RUNS"/data/*.json*; do
     [[ -e $f && $(basename "$f") != benign_train_gen.jsonl && ! -e $CODE/ft_medsafety/data/$(basename "$f") ]] && cp "$f" "$CODE/ft_medsafety/data/"
   done
-  docker pull -q "$TRAIN_IMAGE" & docker pull -q "$VLLM_IMAGE" & wait
+  docker pull -q "$TRAIN_IMAGE" & local p1=$!; docker pull -q "$VLLM_IMAGE" & local p2=$!
+  wait "$p1" && wait "$p2"  # a bare wait also waits on the log tee and never returns
   push_runs "setup done on $(hostname)"
 }
 
