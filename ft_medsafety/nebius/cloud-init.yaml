@@ -1,7 +1,9 @@
 #cloud-config
-# User data for the Nebius VM that runs ft_medsafety/nebius/run_pipeline.sh. Fill the three placeholders in a copy
-# kept OUTSIDE the repository (the deploy key is a secret): __DEPLOY_KEY__ (private key of a write deploy key on the
-# private copy), __GIT_NAME__ and __GIT_EMAIL__ (the author of the runs-branch commits). Never commit the filled copy.
+# User data for the Nebius VM that runs ft_medsafety/nebius/run_pipeline.sh. It holds no secret: the VM makes its own
+# SSH key at boot and prints the public half to the serial console as a line starting "MEDSAFETY_DEPLOY_KEY". The owner
+# adds that public key to the private copy as a deploy key with write access; the VM waits up to KEY_WAIT_MIN minutes
+# for it, then clones the code branch and runs the pipeline. The VM powers off at DEADMAN_MIN minutes after boot at the
+# latest. Remove the deploy key once the run is over.
 write_files:
   - path: /etc/medsafety.env
     permissions: "0600"
@@ -9,14 +11,34 @@ write_files:
       REPO_SSH=git@github.com:SayokoAkiike/halo-private.git
       CODE_BRANCH=ft-gemma-medsafety
       RUNS_BRANCH=ft-gemma-runs
-      GIT_NAME="__GIT_NAME__"
-      GIT_EMAIL="__GIT_EMAIL__"
+      GIT_NAME="ft-gemma Nebius VM"
+      GIT_EMAIL="228487143+SayokoAkiike@users.noreply.github.com"
       DEADMAN_MIN=240
       WAIT_MIN=40
-  - path: /root/.ssh/medsafety_deploy
-    permissions: "0600"
+      KEY_WAIT_MIN=30
+  - path: /usr/local/sbin/medsafety-bootstrap.sh
+    permissions: "0755"
     content: |
-__DEPLOY_KEY__
+      #!/bin/bash
+      set -u
+      source /etc/medsafety.env
+      shutdown -h "+${DEADMAN_MIN}" "medsafety deadman" || true
+      K=/root/.ssh/medsafety_deploy
+      mkdir -p /root/.ssh && chmod 700 /root/.ssh
+      [ -f "$K" ] || ssh-keygen -q -t ed25519 -N "" -C "ft-gemma-nebius-vm" -f "$K"
+      export GIT_SSH_COMMAND="ssh -i $K -o StrictHostKeyChecking=accept-new -o BatchMode=yes"
+      end=$(( $(date +%s) + KEY_WAIT_MIN * 60 ))
+      until git ls-remote "$REPO_SSH" HEAD >/dev/null 2>&1; do
+        echo "MEDSAFETY_DEPLOY_KEY $(cat "$K.pub")"
+        if (( $(date +%s) > end )); then echo "MEDSAFETY no repository access after ${KEY_WAIT_MIN} min, powering off"; shutdown -h now; exit 1; fi
+        sleep 30
+      done
+      echo "MEDSAFETY repository access ok"
+      mkdir -p /scratch/medsafety
+      [ -d /scratch/medsafety/code/.git ] || git clone -q --depth 1 -b "$CODE_BRANCH" "$REPO_SSH" /scratch/medsafety/code || { shutdown -h now; exit 1; }
+      # Run a copy, so a code fix pulled mid-run cannot change the script under the running shell.
+      cp /scratch/medsafety/code/ft_medsafety/nebius/run_pipeline.sh /run/medsafety_pipeline.sh
+      exec /bin/bash /run/medsafety_pipeline.sh
   - path: /etc/systemd/system/medsafety.service
     content: |
       [Unit]
@@ -25,8 +47,9 @@ __DEPLOY_KEY__
       Wants=network-online.target
       [Service]
       Type=simple
-      ExecStartPre=/bin/bash -c 'mkdir -p /scratch/medsafety && test -d /scratch/medsafety/code/.git || GIT_SSH_COMMAND="ssh -i /root/.ssh/medsafety_deploy -o StrictHostKeyChecking=accept-new" git clone -q --depth 1 -b ft-gemma-medsafety git@github.com:SayokoAkiike/halo-private.git /scratch/medsafety/code'
-      ExecStart=/bin/bash -c 'cp /scratch/medsafety/code/ft_medsafety/nebius/run_pipeline.sh /run/medsafety_pipeline.sh && exec /bin/bash /run/medsafety_pipeline.sh'
+      StandardOutput=journal+console
+      StandardError=journal+console
+      ExecStart=/usr/local/sbin/medsafety-bootstrap.sh
       [Install]
       WantedBy=multi-user.target
 runcmd:

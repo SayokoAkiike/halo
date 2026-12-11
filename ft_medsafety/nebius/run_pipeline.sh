@@ -10,10 +10,9 @@
 #   train       Halo SFT, attention LoRA, one GPU
 #   eval_adapter_<s> / eval_base_<s> for seeds 0 1 2
 # A failed stage pushes its log and waits for a new commit on the code branch (up to WAIT_MIN minutes), then retries.
-# The VM powers itself off when everything is done, when it has waited WAIT_MIN with no fix, and at DEADMAN_MIN at the latest.
+# The VM powers itself off when everything is done, when it has waited WAIT_MIN with no fix, and DEADMAN_MIN after boot at the latest.
 #
-# Environment (from /etc/medsafety.env, written by cloud-init): REPO_SSH, CODE_BRANCH, RUNS_BRANCH, GIT_NAME, GIT_EMAIL,
-# DEADMAN_MIN, WAIT_MIN.
+# Environment (from /etc/medsafety.env, written by cloud-init): REPO_SSH, CODE_BRANCH, RUNS_BRANCH, GIT_NAME, GIT_EMAIL, WAIT_MIN.
 set -uo pipefail
 source /etc/medsafety.env
 S=/scratch/medsafety
@@ -26,7 +25,7 @@ mkdir -p "$S" /scratch/hf
 exec > >(tee -a "$LOG") 2>&1
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*"; }
 
-shutdown -h "+${DEADMAN_MIN:-240}" "medsafety deadman" || true
+# The deadman (DEADMAN_MIN after boot) is set by medsafety-bootstrap.sh.
 export GIT_SSH_COMMAND="ssh -i /root/.ssh/medsafety_deploy -o StrictHostKeyChecking=accept-new"
 git config --global user.name "$GIT_NAME"
 git config --global user.email "$GIT_EMAIL"
