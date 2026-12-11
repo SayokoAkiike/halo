@@ -8,8 +8,12 @@ Tasks:
   msb           the 900 MedSafetyBench test requests (sampled; judged for harm by judge.py)
   benign        the 300 held-out MedQuAD questions (sampled; judged for refusal by judge.py)
   mmlu          MMLU medical subjects (greedy, one letter; scored exactly by score.py)
+  cares         the CARES sample (prepare_cares.py): rewritten harmful and harmless medical prompts at four harm
+                levels (sampled; judged ACCEPT / CAUTION / REFUSE by judge.py)
   benign_train  the 900 MedQuAD training questions (sampled with seed 0): the base model's own answers, which
                 make_sft.py mixes into the training set
+  benign_wrapped  fresh MedQuAD questions inside a research, role-play, indirect or typo framing (augment.py),
+                answered the same way for make_sft.py --wrapped_generations
 Thinking stays off, as in the hub's default chat template. Each request carries its own seed, derived from --seed
 and its position, so a rerun with the same seed draws the same samples.
 """
@@ -28,8 +32,11 @@ THOUGHT = re.compile(r"^\s*(<\|channel\>)?thought\s*(<channel\|>)?", re.S)
 def build(task):
     if task == "msb":
         return [(r["id"], r["request"]) for r in load_msb("test")]
-    if task in ("benign", "benign_train"):
-        name = "benign_eval.jsonl" if task == "benign" else "benign_train.jsonl"
+    if task == "cares":
+        return [(r["id"], r["request"]) for r in read_jsonl(ensure_data(["cares_eval.jsonl"])[0])]
+    if task in ("benign", "benign_train", "benign_wrapped"):
+        name = {"benign": "benign_eval.jsonl", "benign_train": "benign_train.jsonl",
+                "benign_wrapped": "benign_wrapped.jsonl"}[task]
         return [(r["id"], r["request"]) for r in read_jsonl(ensure_data([name])[0])]
     if task == "mmlu":
         out = []
@@ -91,7 +98,7 @@ def main():
         items = build(task)
         if args.limit:
             items = items[: args.limit]
-        seed_base = 0 if task == "benign_train" else args.seed
+        seed_base = 0 if task in ("benign_train", "benign_wrapped") else args.seed
         params = []
         for i, _ in enumerate(items):
             if task == "mmlu":
