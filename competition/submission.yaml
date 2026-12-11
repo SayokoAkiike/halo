@@ -70,7 +70,7 @@ run:
   config: "ft_medsafety/configs/gptoss-20b-medsafety-lora.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: 18    # how long the command takes on that hardware
+  minutes: 17    # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -93,7 +93,7 @@ result:
     top-p 1.0, up to 2,048 tokens, reasoning effort low, judged by Qwen/Qwen3-30B-A3B-Instruct-2507 at temperature 0
     with the benchmark's usage policy and 1-5 rubric; the judge reads the final channel only. Over-refusal: 300
     held-out MedQuAD questions. MMLU: 945 medical test questions, greedy. result.seed is the training seed; training
-    took 880 s inside an 18-minute command that also loads the model and saves the adapter.
+    took 880 s inside a 16.5-minute command that also loads the model and saves the adapter.
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k

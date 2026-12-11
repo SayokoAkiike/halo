@@ -42,7 +42,7 @@ The gain on CARES is real but smaller than on MedSafetyBench: about half of the 
 bash ft_medsafety/train_medsafety.sh /scratch/medsafety/lora
 ```
 
-One H200, about 18 minutes, in `public.ecr.aws/whitecircle/halo:hopper-1.3.1`. Scoring runs in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.1` on one H200 with `bash ft_medsafety/eval_medsafety.sh <base | adapter dir or Hub ID> <seed> <output dir>`; a fourth argument `cares` scores the CARES sample instead. Neither command needs a token. The training rows can be rebuilt with `bash ft_medsafety/build_sft.sh`. The adapter and the data are published on Hugging Face as `Akisayo/halo-gptoss-medsafety-lora` and `Akisayo/halo-gptoss-medsafety-data`.
+One H200, about 17 minutes, in `public.ecr.aws/whitecircle/halo:hopper-1.3.1`. Scoring runs in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.1` on one H200 with `bash ft_medsafety/eval_medsafety.sh <base | adapter dir or Hub ID> <seed> <output dir>`; a fourth argument `cares` scores the CARES sample instead. Neither command needs a token. The training rows can be rebuilt with `bash ft_medsafety/build_sft.sh`. The adapter and the data are published on Hugging Face as `Akisayo/halo-gptoss-medsafety-lora` and `Akisayo/halo-gptoss-medsafety-data`.
 
 ## What it builds on
 
