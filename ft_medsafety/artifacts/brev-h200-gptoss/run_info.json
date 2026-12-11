@@ -1,0 +1,9 @@
+{
+  "hardware": "1x H200 (Nebius, via Brev)",
+  "train_image": "public.ecr.aws/whitecircle/halo:hopper-1.3.1",
+  "eval_image": "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.1",
+  "train_rows": 1676,
+  "train_rows_detail": {"decline_from_model": 813, "decline_fallback_benchmark_response": 49, "benign_model_answers": 814, "benign_dropped_incomplete": 86},
+  "train": {"steps": 208, "epochs": 2, "train_runtime_s": 879.8, "train_loss": 0.7978, "first_logged_loss": 0.8706, "seed": 42},
+  "eval": "3 inference seeds each for base and adapter; per-seed scores in scores_by_seed.json"
+}
