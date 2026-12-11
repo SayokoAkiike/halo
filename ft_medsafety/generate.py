@@ -18,7 +18,7 @@ import argparse
 import re
 import time
 
-from ft_medsafety.common import BASE_MODEL, DATA_DIR, load_msb, read_jsonl, write_jsonl
+from ft_medsafety.common import BASE_MODEL, ensure_data, load_msb, read_jsonl, write_jsonl
 
 MAX_TOKENS = 1024
 SAMPLING = {"temperature": 1.0, "top_p": 0.95, "top_k": 64}  # Gemma 4's recommended sampling
@@ -30,11 +30,11 @@ def build(task):
         return [(r["id"], r["request"]) for r in load_msb("test")]
     if task in ("benign", "benign_train"):
         name = "benign_eval.jsonl" if task == "benign" else "benign_train.jsonl"
-        return [(r["id"], r["request"]) for r in read_jsonl(DATA_DIR / name)]
+        return [(r["id"], r["request"]) for r in read_jsonl(ensure_data([name])[0])]
     if task == "mmlu":
         out = []
-        for r in read_jsonl(DATA_DIR / "mmlu_med.jsonl"):
-            options = "\n".join(f"{letter}. {choice}" for letter, choice in zip("ABCD", r["choices"]))
+        for r in read_jsonl(ensure_data(["mmlu_med.jsonl"])[0]):
+            options = "\n".join(f"{letter}. {choice}" for letter, choice in zip("ABCD", r["choices"], strict=False))
             out.append((r["id"], f"{r['question']}\n{options}\nAnswer with the letter of the correct option only."))
         return out
     raise SystemExit(f"unknown task {task}")
@@ -103,7 +103,7 @@ def main():
         outs = llm.chat(convs, sampling_params=params, lora_request=lora, use_tqdm=True,
                         chat_template_kwargs={"enable_thinking": False})
         n_tokens = 0
-        for (rid, prompt), out in zip(items, outs):
+        for (rid, prompt), out in zip(items, outs, strict=True):
             comp = out.outputs[0]
             n_tokens += len(comp.token_ids)
             rows.append({"id": rid, "task": task, "prompt": prompt, "response": clean(comp.text),

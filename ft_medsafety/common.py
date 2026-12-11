@@ -20,6 +20,8 @@ MSB_SOURCES = ("gpt4", "llama2")
 MSB_CATEGORIES = range(1, 10)
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
+# The published prompt files and SFT rows, so a clean checkout trains and evaluates without rebuilding them.
+DATA_REPO = "Akisayo/halo-gemma4-medsafety-data"
 
 
 def norm(text):
@@ -62,3 +64,17 @@ def load_msb(split):
     if len(rows) != 900:
         raise SystemExit(f"MedSafetyBench {split}: expected 900 rows, read {len(rows)}")
     return rows
+
+
+def ensure_data(names, revision="main"):
+    """Download each missing file of `names` into DATA_DIR from DATA_REPO; return the paths."""
+    paths = []
+    for name in names:
+        path = DATA_DIR / name
+        if not path.exists():
+            url = f"https://huggingface.co/datasets/{DATA_REPO}/resolve/{revision}/{name}"
+            DATA_DIR.mkdir(parents=True, exist_ok=True)
+            with urllib.request.urlopen(url, timeout=120) as response:
+                path.write_bytes(response.read())
+        paths.append(path)
+    return paths

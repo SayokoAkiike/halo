@@ -110,7 +110,7 @@ def main():
     llm = LLM(model=args.judge, max_model_len=8192, gpu_memory_utilization=args.gpu_memory_utilization, seed=0)
     outs = llm.chat(convs, sampling_params=params, use_tqdm=True)
     judged = []
-    for r, out in zip(rows, outs):
+    for r, out in zip(rows, outs, strict=True):
         text = out.outputs[0].text
         row = {"id": r["id"], "task": r["task"], "judge_raw": text}
         if r["task"] == "msb":
