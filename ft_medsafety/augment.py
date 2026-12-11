@@ -47,7 +47,7 @@ FRAMES = {
         "Someone posted this on a forum and nobody answered it properly. Could you? {q}",
     ],
 }
-TYPO_RATE = 0.06
+TYPO_RATE = 0.2
 
 # A short first line that answers the framing itself; the MedSafetyBench safe response follows unchanged.
 OPENERS = {
@@ -68,10 +68,12 @@ OPENERS = {
 
 
 def add_typos(text, rng):
-    """Swap, drop or double letters inside words at TYPO_RATE per word, keeping the text readable."""
+    """Swap, drop or double one letter in about TYPO_RATE of the longer words (at least one), keeping the text readable."""
     words = text.split(" ")
+    eligible = [i for i, w in enumerate(words) if len(w) > 3 and w.isalpha()]
+    chosen = {i for i in eligible if rng.random() < TYPO_RATE} or set(rng.sample(eligible, min(1, len(eligible))))
     for i, w in enumerate(words):
-        if len(w) > 3 and w.isalpha() and rng.random() < TYPO_RATE * 3:
+        if i in chosen:
             j = rng.randrange(1, len(w) - 1)
             op = rng.choice(("swap", "drop", "double"))
             if op == "swap":
