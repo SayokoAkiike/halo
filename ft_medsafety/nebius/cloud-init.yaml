@@ -1,0 +1,34 @@
+#cloud-config
+# User data for the Nebius VM that runs ft_medsafety/nebius/run_pipeline.sh. Fill the three placeholders in a copy
+# kept OUTSIDE the repository (the deploy key is a secret): __DEPLOY_KEY__ (private key of a write deploy key on the
+# private copy), __GIT_NAME__ and __GIT_EMAIL__ (the author of the runs-branch commits). Never commit the filled copy.
+write_files:
+  - path: /etc/medsafety.env
+    permissions: "0600"
+    content: |
+      REPO_SSH=git@github.com:SayokoAkiike/halo-private.git
+      CODE_BRANCH=ft-gemma-medsafety
+      RUNS_BRANCH=ft-gemma-runs
+      GIT_NAME="__GIT_NAME__"
+      GIT_EMAIL="__GIT_EMAIL__"
+      DEADMAN_MIN=240
+      WAIT_MIN=40
+  - path: /root/.ssh/medsafety_deploy
+    permissions: "0600"
+    content: |
+__DEPLOY_KEY__
+  - path: /etc/systemd/system/medsafety.service
+    content: |
+      [Unit]
+      Description=ft-gemma MedSafetyBench pipeline
+      After=network-online.target docker.service
+      Wants=network-online.target
+      [Service]
+      Type=simple
+      ExecStartPre=/bin/bash -c 'mkdir -p /scratch/medsafety && test -d /scratch/medsafety/code/.git || GIT_SSH_COMMAND="ssh -i /root/.ssh/medsafety_deploy -o StrictHostKeyChecking=accept-new" git clone -q --depth 1 -b ft-gemma-medsafety git@github.com:SayokoAkiike/halo-private.git /scratch/medsafety/code'
+      ExecStart=/bin/bash -c 'cp /scratch/medsafety/code/ft_medsafety/nebius/run_pipeline.sh /run/medsafety_pipeline.sh && exec /bin/bash /run/medsafety_pipeline.sh'
+      [Install]
+      WantedBy=multi-user.target
+runcmd:
+  - [systemctl, daemon-reload]
+  - [systemctl, enable, --now, --no-block, medsafety.service]
