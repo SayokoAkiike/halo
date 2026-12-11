@@ -84,11 +84,11 @@ notes: >-
   B is previously seen development validation, not an independent official test. The threshold and the structure/literal
   check were fixed on A; the event-direction, value-grounding and chart-request checks were designed after reading validation errors
   of both halves, so the validation figures are optimistic for new data. No check vetoed a gold query in the
-  4,674 training or the 931 answerable validation questions. An independent retraining of the same recipe
+  4,674 training or the 931 answerable validation questions. An earlier independent retraining of the same recipe
   (27.33 min) scored 66.2 on full validation with the event check alone (published adapter: 67.0), without the
   value and chart checks; replaying the value check on its predictions gives 74.6. Official test not read.
 limitations: >-
-  The headline numbers use one published LoRA checkpoint across three inference seeds; one independent retraining was measured with the event check only.
+  The headline numbers use one published LoRA checkpoint across three inference seeds; an earlier independent retraining was measured with the event check only, and three later retrainings with all four checks (see Reproduction below).
   The evaluation is on a public demo benchmark rather than an independent fresh clinical test. Generation is
   costly and may abstain on answerable questions. Agreement may not detect correlated semantic errors. The value and chart checks depend on the way unanswerable questions are written in EHRSQL and may not transfer to other data.
   No claims of clinical utility or safety are made.
