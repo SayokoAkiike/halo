@@ -130,7 +130,7 @@ optimization:
   dataset: ""
   subset: ""
   dataset_reason: ""
-  post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
+  post: "https://x.com/Akisayo345/status/2131508032383369358"          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
                     # optimization, with a link to your writeup. Recommended for your final submission.
 
 # ------------------------------------------------------------------------------------------------------------
@@ -146,7 +146,7 @@ finetune:
   generated_with: ["local vLLM: openai/gpt-oss-20b", "local vLLM: Qwen/Qwen3-30B-A3B-Instruct-2507"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "bash ft_medsafety/eval_medsafety.sh Akisayo/halo-gptoss-medsafety-lora 0 /tmp/medsafety-eval"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "https://github.com/AI4LIFE-GROUP/med-safety-bench/tree/dc5d88e4c0100deada5a96f065a302959e6523a7/datasets/test"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: "https://x.com/Akisayo345/status/2131508032383369358"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
