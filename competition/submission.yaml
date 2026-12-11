@@ -92,5 +92,6 @@ limitations: >-
   The evaluation is on a public demo benchmark rather than an independent fresh clinical test. Generation is
   costly and may abstain on answerable questions. Agreement may not detect correlated semantic errors. The value and chart checks depend on the way unanswerable questions are written in EHRSQL and may not transfer to other data.
   No claims of clinical utility or safety are made.
+  Reproduction. Retraining with the submission command at its default seed (42) on one H100 PCIe gave 81.17 on full validation (inference seed 0, same four checks; published adapter, same seed: 80.74). Two retrainings with other training seeds gave 76.10 (seed 1) and 79.45 (seed 2). The training-seed spread of this recipe is therefore at least five points, and the published adapter sits in the upper part of it; the mean of the three retrainings is 78.91. The headline figures describe the one published adapter, not the expected score of a new training run.
 extra:
   model: "Qwen/Qwen3-4B-Instruct-2507"
