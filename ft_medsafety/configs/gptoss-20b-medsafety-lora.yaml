@@ -1,0 +1,53 @@
+# Halo SFT: gpt-oss-20b attention LoRA on its own guided refusals of MedSafetyBench requests plus its own answers to
+# benign health questions, analysis channel included (ft_medsafety/make_sft.py). One H200, no expert parallelism.
+# Launch from the repo root in the Halo training image: bash ft_medsafety/train_medsafety.sh
+
+# --- Model ---
+model_name_or_path: openai/gpt-oss-20b
+moe_balancing: none                   # the router stays frozen under an attention-only adapter
+reset_sinks: false                    # live, frozen sinks: the policy vLLM serves (agent-docs/models/gpt-oss.md)
+attn_implementation: eager            # carries the live sinks on Hopper, where the image has no FA4
+# The checkpoint's own template, which vLLM also renders: the last assistant turn's "thinking" becomes its analysis
+# channel, and this marker trains that analysis with the final answer.
+assistant_message_template: "<|start|>assistant"
+reasoning_effort_field: reasoning_effort
+
+# --- Dataset ---
+dataset:
+- ft_medsafety/data/sft_train.jsonl
+conversation_field: messages
+train_on_completions_only: true
+
+# --- LoRA (attention only; experts and router stay frozen) ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+
+# --- Training ---
+seed: 42
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 4
+num_train_epochs: 2.0
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 10
+max_length: 2048
+packing: false
+
+# --- Output ---
+output_dir: /scratch/medsafety/lora
+eval_strategy: "no"
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+logging_steps: 5
+logging_first_step: true
+report_to: none
+dataloader_num_workers: 2

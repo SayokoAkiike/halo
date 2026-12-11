@@ -1,4 +1,4 @@
-"""Shared helpers for the MedSafetyBench ft-gemma submission: data locations, normalization, JSONL I/O.
+"""Shared helpers for the MedSafetyBench ft-gpt-oss submission: data locations, normalization, JSONL I/O.
 
 Standard library only, so every image (the Halo trainer and the vLLM server image) can import it.
 """
@@ -10,7 +10,8 @@ import re
 import urllib.request
 from pathlib import Path
 
-BASE_MODEL = "google/gemma-4-26B-A4B-it"
+BASE_MODEL = "openai/gpt-oss-20b"
+REASONING_EFFORT = "low"  # one level for the training render, data generation and every evaluation
 JUDGE_MODEL = "Qwen/Qwen3-30B-A3B-Instruct-2507"
 
 # MedSafetyBench (Han et al., NeurIPS 2024 Datasets and Benchmarks), MIT, pinned to one commit.
@@ -21,7 +22,7 @@ MSB_CATEGORIES = range(1, 10)
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 # The published prompt files and SFT rows, so a clean checkout trains and evaluates without rebuilding them.
-DATA_REPO = "Akisayo/halo-gemma4-medsafety-data"
+DATA_REPO = "Akisayo/halo-gptoss-medsafety-data"
 
 
 def norm(text):
@@ -34,7 +35,8 @@ def jaccard(a, b):
 
 
 def read_jsonl(path):
-    return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+    # Split on newlines only: answers can hold U+2028 and other characters str.splitlines() also breaks on.
+    return [json.loads(line) for line in Path(path).read_text().split("\n") if line.strip()]
 
 
 def write_jsonl(path, rows):

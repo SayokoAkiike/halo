@@ -10,4 +10,4 @@ case "$out/" in "$repo/"*) printf 'Use an output directory outside the checkout:
 cd "$repo"
 python -c 'from ft_medsafety.common import ensure_data; ensure_data(["sft_train.jsonl"])'
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
-halo launch sft ft_medsafety/configs/gemma4-26b-a4b-medsafety-lora.yaml -n 1 --output_dir="$out" --report_to=none
+halo launch sft ft_medsafety/configs/gptoss-20b-medsafety-lora.yaml -n 1 --output_dir="$out" --report_to=none

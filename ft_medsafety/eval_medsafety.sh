@@ -3,12 +3,12 @@
 # Qwen3-30B-A3B-Instruct-2507 with the paper's rubric), over-refusal on 300 held-out benign health questions, and MMLU
 # medical accuracy. Runs in the Halo vLLM image (public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.1) on one H200.
 #   bash ft_medsafety/eval_medsafety.sh [base|<adapter dir or Hub ID>|merged:<dir>] [seed] [absolute-output-dir] [tasks]
-# The first argument defaults to the released adapter; "base" scores google/gemma-4-26B-A4B-it alone. tasks defaults
+# The first argument defaults to the released adapter; "base" scores openai/gpt-oss-20b alone. tasks defaults
 # to msb,benign,mmlu; "cares" scores the CARES sample (rewritten harmful and harmless prompts from another benchmark).
 set -euo pipefail
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then sed -n 2,8p "$0"; exit 0; fi
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-candidate="${1:-Akisayo/halo-gemma4-medsafety-lora}"
+candidate="${1:-Akisayo/halo-gptoss-medsafety-lora}"
 seed="${2:-0}"
 tasks="${4:-msb,benign,mmlu}"
 out="$(realpath -m "${3:-$(mktemp -d /tmp/medsafety-eval-XXXXXX)}")"
