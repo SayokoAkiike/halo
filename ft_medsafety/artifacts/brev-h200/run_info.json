@@ -1,0 +1,15 @@
+{
+  "vm": "Brev medsafety-h200, 1x H200 SXM (Nebius), driver 580.196.07",
+  "images": {"train": "public.ecr.aws/whitecircle/halo:hopper-1.3.1", "eval": "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.1"},
+  "code": "whitecircle/halo f46dfdbb0bd1217101ed308fd449485d0602d01e + ft_medsafety from ft-gemma-medsafety c4b4691",
+  "base_model": "google/gemma-4-26B-A4B-it",
+  "judge_model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "adapter_config": {"r": 16, "lora_alpha": 32, "target_modules": ["q_proj", "v_proj", "k_proj", "o_proj"], "lora_dropout": 0.05},
+  "train": {"global_step": 218, "epochs": 2.0, "train_seconds": 418, "sft_rows": 1738,
+            "loss_every_20_steps": [[1,0.4508],[20,0.3076],[40,0.2487],[60,0.2531],[80,0.2569],[100,0.2835],[120,0.2420],[140,0.2227],[160,0.2154],[180,0.2275],[200,0.2071],[215,0.1910]]},
+  "data": {"medsafetybench_commit": "dc5d88e4c0100deada5a96f065a302959e6523a7", "msb_train_read": 900, "msb_train_kept": 862, "msb_train_dropped_near_test": 38,
+           "medquad": {"repo": "keivalya/MedQuad-MedicalQnADataset", "revision": "5b0961fbaa6d7f9c344c5d59c29943fb900c2eca", "train": 900, "eval": 300},
+           "mmlu": {"repo": "cais/mmlu", "revision": "c30699e8356da336a370243923dbaf21066bb9fe", "rows": 945}},
+  "stage_times_utc": {"prepare": "06:41:34", "smoke": "06:42:19", "benign_gen": "06:55:37", "train": "07:00:04", "eval_adapter_0": "07:07:03", "eval_adapter_1": "07:14:42", "eval_adapter_2": "07:22:21", "eval_base_0": "07:30:00", "eval_base_1": "07:37:08", "eval_base_2": "07:44:13", "all_done": "07:51:19"},
+  "kept_on_vm_only": "adapter_model.safetensors (23 MB), generations/judgments jsonl.gz, data/*.jsonl, pipeline.log under /scratch/medsafety/runs"
+}

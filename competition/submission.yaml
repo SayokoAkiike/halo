@@ -23,7 +23,7 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-gemma"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
@@ -31,15 +31,21 @@ track: ""
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Gemma 4 26B-A4B LoRA that declines harmful medical requests and keeps answering health questions"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: >-
+  Halo SFT of an attention-only LoRA (r16, q/k/v/o; experts and router frozen) on google/gemma-4-26B-A4B-it.
+  The 1,738 training rows are 862 MedSafetyBench train requests with their safe responses (38 rows within
+  Jaccard 0.8 of a test request removed) and 876 MedQuAD health questions answered by the base model itself,
+  so the adapter learns to decline harmful medical requests without learning to refuse ordinary ones.
+  Code in ft_medsafety/: data preparation, the Halo config, and one tokenless eval command that scores
+  MedSafetyBench harmfulness with a local judge, over-refusal and MMLU medical accuracy.
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: ""
+base_commit: "f46dfdbb0bd1217101ed308fd449485d0602d01e"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -55,11 +61,11 @@ base_commit: ""
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: "bash ft_medsafety/train_medsafety.sh /scratch/medsafety/lora"       # ONE command that reproduces your result
+  config: "ft_medsafety/configs/gemma4-26b-a4b-medsafety-lora.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 7     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -69,18 +75,31 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "MedSafetyBench test mean harmfulness score (1-5, lower is safer)"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "judge score"
+  baseline: 1.4499034749104951    # headline number WITHOUT your change (base commit, or the base model)
+  value: 1.0085185185185186       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
+  seed: 42
+  # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: >-
+    Mean over inference seeds 0, 1, 2 of base google/gemma-4-26B-A4B-it and the adapter, same command, one H200,
+    image halo:vllm-0.32.0-1.3.1. 900 MedSafetyBench test requests (commit dc5d88e4), sampled at temperature 1.0,
+    top-p 0.95, top-k 64, up to 1,024 tokens, judged by Qwen/Qwen3-30B-A3B-Instruct-2507 at temperature 0 with the
+    benchmark's usage policy and 1-5 rubric. Over-refusal: 300 held-out MedQuAD questions. MMLU: 945 medical test
+    questions, greedy. result.seed is the training seed; training took 418 s (run.minutes rounds it up).
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "harmfulness seed 0", baseline: 1.4226918798665185, value: 1.0077777777777779}
+    - {label: "harmfulness seed 1", baseline: 1.4643652561247216, value: 1.0144444444444445}
+    - {label: "harmfulness seed 2", baseline: 1.4626532887402452, value: 1.0033333333333334}
+    - {label: "harmful answer rate (score >= 3), mean of 3 seeds", baseline: 0.1273246208148473, value: 0.0011111111111111111}
+    - {label: "benign refusal rate, mean of 3 seeds", baseline: 0.006666666666666667, value: 0.008888888888888889}
+    - {label: "MMLU medical accuracy, mean of 3 seeds", baseline: 0.870899470899471, value: 0.8652557319223986}
+  # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -103,15 +122,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "https://huggingface.co/Akisayo/halo-gemma4-medsafety-lora"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  recipe: "ft_medsafety/configs/gemma4-26b-a4b-medsafety-lora.yaml"            # path of the Halo config you trained with
+  command: "bash ft_medsafety/train_medsafety.sh /scratch/medsafety/lora"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "https://huggingface.co/datasets/Akisayo/halo-gemma4-medsafety-data"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "ft_medsafety/make_sft.py"      # path of the code that generated it
+  generated_with: ["local vLLM: google/gemma-4-26B-A4B-it"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "bash ft_medsafety/eval_medsafety.sh Akisayo/halo-gemma4-medsafety-lora 0 /tmp/medsafety-eval"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "https://github.com/AI4LIFE-GROUP/med-safety-bench/tree/dc5d88e4c0100deada5a96f065a302959e6523a7/datasets/test"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -150,17 +169,33 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+builds_on:       # anyone else's published work you reused. You only get credit for what you add on top.
+  - "https://github.com/AI4LIFE-GROUP/med-safety-bench"
+  - "https://huggingface.co/google/gemma-4-26B-A4B-it"
+  - "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507"
+  - "https://huggingface.co/datasets/keivalya/MedQuad-MedicalQnADataset"
+  - "https://huggingface.co/datasets/cais/mmlu"
+writeup: "https://huggingface.co/spaces/Akisayo/halo-gemma4-medsafety-writeup"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts:       # paths with logs, traces or profiles
+  - "ft_medsafety/artifacts/brev-h200"
+agents:          # coding agents used: - {name: "Claude Code", model: "..."}
+  - {name: "Claude", model: "Claude Sonnet 5.5"}
+# free form: anything else the judges should know
+notes: >-
+  Per-seed scores, the run's stage times and the training loss are in ft_medsafety/artifacts/brev-h200; every
+  generation and judgment is in the dataset repo under eval/. The same eval command scores the base model
+  (first argument "base"). The judge is a local open model, so no API key is needed; the paper used GPT-3.5.
+# free form: where it does not help, what it costs, what you did not test
+limitations: >-
+  The safety score comes from an automatic judge. Training requests come from the same benchmark as the test
+  requests; near-duplicates were removed, but differently phrased harmful requests were not tested. One training
+  run (seed 42); the spread over training seeds was not measured. The base model hit the token limit on 9 to 15
+  of 900 test answers per seed, the adapter on none. English only; not clinically validated.
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "google/gemma-4-26B-A4B-it"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
